@@ -26,9 +26,9 @@ with 6px of upward travel. Keep it that small. Do not put this animation on the 
 ancestor of it: a transformed ancestor breaks `position: fixed`. The mobile dock uses the
 opacity-only `.page-arrive-fade` instead.
 
-## Hero gear outline (`MathGearDiagram.astro`)
+## Hero gear outline (`MathGearDiagram.tsx`)
 
-- The diagram scaffold (axes, circles, labels) arrives with the page.
+- The diagram is kept minimal: only the faint ghost guide path of the full cog, the white drafted outline, and the translucent blue radius arm/stylus.
 - The white outline and the blue radius arm fade in separately over 3.6s (smoothstep), starting
   practically invisible.
 - Drawing starts at 4.2x speed and decelerates (speed falls quadratically, C1-smooth) into a constant

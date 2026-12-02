@@ -1,4 +1,5 @@
 import { createSignal, For, onSettled } from 'solid-js';
+import Lenis from 'lenis';
 import { createSpring, rubberBand } from '../lib/spring';
 import type { NavSection } from '../data/sections';
 
@@ -107,14 +108,6 @@ const DETENT_STEP = 30;
 const START_ANGLE = 45;
 const LOCK_BAND = 0.22;
 
-
-interface LenisLike {
-  scrollTo: (
-    target: HTMLElement | number,
-    options?: { offset?: number; duration?: number; immediate?: boolean },
-  ) => void;
-}
-
 export default function CogDial(props: CogDialProps) {
   const [activeIndex, setActiveIndex] = createSignal(0);
   // Desktop gear follows real scroll progress through a critically damped spring:
@@ -127,16 +120,15 @@ export default function CogDial(props: CogDialProps) {
   const [dragOffset, setDragOffset] = createSignal(0);
   const [isDragging, setIsDragging] = createSignal(false);
 
-  // Continuous (unbiased) section progress from scroll, 0..N-1
-  const [scrollProgress, setScrollProgress] = createSignal(0);
-
   // Mobile rack-and-pinion state
   const [trackWidth, setTrackWidth] = createSignal(0);
   let mobileDragActive = false;
   const mobileSpring = createSpring(0, { stiffness: 190, damping: 28 });
   const mobilePos = mobileSpring.value;
 
+  let lenis: Lenis | undefined;
   let wheelBtnRef: HTMLButtonElement | undefined;
+  let mobileDockRef: HTMLDivElement | undefined;
   let dragStartAngle = 0;
   let dragAccumulated = 0;
   let didDragMove = false;
@@ -169,11 +161,6 @@ export default function CogDial(props: CogDialProps) {
   // 0 when resting exactly on a section, 1 halfway between: drives color/emphasis continuously
   const mobileTravel = () => Math.min(1, Math.abs(mobilePos() - Math.round(mobilePos())) * 2);
 
-
-  function getLenis(): LenisLike | undefined {
-    return (window as Window & { __kogicalLenis?: LenisLike }).__kogicalLenis;
-  }
-
   function jumpToIndex(nextIdx: number, focusTarget = false) {
     const list = props.sections;
     if (!list.length) return;
@@ -186,7 +173,6 @@ export default function CogDial(props: CogDialProps) {
     const el = document.getElementById(targetSection.id);
     if (el) {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const lenis = getLenis();
       if (lenis && !reduced) {
         lenis.scrollTo(clamped === 0 ? 0 : el, { offset: clamped === 0 ? 0 : -24, duration: 0.72 });
       } else {
@@ -224,10 +210,11 @@ export default function CogDial(props: CogDialProps) {
 
   function onDesktopPointerMove(e: PointerEvent) {
     if (!isDragging()) return;
-    let delta = pointerAngle(e) - dragStartAngle;
+    const angle = pointerAngle(e);
+    let delta = angle - dragStartAngle;
     if (delta > 180) delta -= 360;
     if (delta < -180) delta += 360;
-    dragStartAngle = pointerAngle(e);
+    dragStartAngle = angle;
     dragAccumulated += delta;
     if (Math.abs(dragAccumulated) > 5) {
       didDragMove = true;
@@ -360,17 +347,34 @@ export default function CogDial(props: CogDialProps) {
   }
 
   onSettled(() => {
+    // Initialize Lenis smooth scroll on fine-pointer, non-reduced-motion devices
+    let lenisRafId = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+    if (!reducedMotion && finePointer) {
+      lenis = new Lenis({
+        lerp: 0.14,
+        smoothWheel: true,
+        syncTouch: false,
+      });
+      const lenisRaf = (time: number) => {
+        lenis?.raf(time);
+        lenisRafId = requestAnimationFrame(lenisRaf);
+      };
+      lenisRafId = requestAnimationFrame(lenisRaf);
+    }
+
     const ids = props.sections.map((s) => s.id);
     const elements = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
 
-    if (!elements.length) return;
-
     let rafId = 0;
 
-    const computeScrollProgress = () => {
+    const computeScrollProgress = (): number => {
       rafId = 0;
+      if (!elements.length) return 0;
       const now = performance.now();
       const scrollY = window.scrollY;
 
@@ -401,7 +405,6 @@ export default function CogDial(props: CogDialProps) {
       const nearest = Math.round(progress);
       setActiveIndex(nearest);
       setIsLocked(Math.abs(progress - nearest) <= LOCK_BAND);
-      setScrollProgress(progress);
       deskSpring.setTarget(progress);
 
       if (holdIndex !== null && (now > holdUntil || Math.abs(progress - holdIndex) < 0.02)) {
@@ -410,6 +413,7 @@ export default function CogDial(props: CogDialProps) {
       if (holdIndex === null && !mobileDragActive) {
         mobileSpring.setTarget(progress);
       }
+      return progress;
     };
 
     const onScroll = () => {
@@ -418,23 +422,34 @@ export default function CogDial(props: CogDialProps) {
       }
     };
 
-    computeScrollProgress();
-    deskSpring.jump(scrollProgress());
-    mobileSpring.jump(scrollProgress());
+    const initialProgress = computeScrollProgress();
+    deskSpring.jump(initialProgress);
+    mobileSpring.jump(initialProgress);
 
     const ro = new ResizeObserver(() => {
       if (mobileTrackRef) setTrackWidth(mobileTrackRef.clientWidth);
     });
     if (mobileTrackRef) ro.observe(mobileTrackRef);
 
+    const wheelBtn = wheelBtnRef;
+    wheelBtn?.addEventListener('wheel', onWheel, { passive: false });
+
+    const mobileDock = mobileDockRef;
+    mobileDock?.addEventListener('click', onMobileClickCapture, { capture: true });
+
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      if (lenisRafId) cancelAnimationFrame(lenisRafId);
+      lenis?.destroy();
+      lenis = undefined;
       deskSpring.stop();
       ro.disconnect();
       mobileSpring.stop();
+      wheelBtn?.removeEventListener('wheel', onWheel);
+      mobileDock?.removeEventListener('click', onMobileClickCapture, { capture: true });
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
@@ -444,7 +459,7 @@ export default function CogDial(props: CogDialProps) {
 
   return (
     <nav aria-label="Section dial" class="pointer-events-none fixed z-40">
-      {/* Desktop: middle-right precision meshing gear train (16T main + 8T counter-rotating pinion) */}
+      {/* Desktop: middle-right precision meshing gear train (24T main + 12T counter-rotating pinion) */}
       <div class="pointer-events-none fixed top-1/2 right-0 hidden h-[340px] w-[220px] -translate-y-1/2 lg:block">
         <ul class="pointer-events-none absolute inset-0 m-0 list-none p-0">
           <For each={props.sections}>
@@ -492,12 +507,10 @@ export default function CogDial(props: CogDialProps) {
           type="button"
           class="pointer-events-auto absolute inset-y-0 right-0 h-[340px] w-[135px] cursor-grab touch-none border-0 bg-transparent p-0 select-none active:cursor-grabbing"
           aria-label={`Section cog dial. Current: ${activeSection()?.label ?? ''}. Scroll page, drag, click, or use arrow keys.`}
-          title="Scroll or turn cog to switch sections"
           onPointerDown={onDesktopPointerDown}
           onPointerMove={onDesktopPointerMove}
           onPointerUp={onDesktopPointerUp}
           onPointerCancel={onDesktopPointerUp}
-          onWheel={onWheel}
           onKeyDown={onKeyDown}
         >
           <svg
@@ -506,7 +519,7 @@ export default function CogDial(props: CogDialProps) {
             focusable="false"
             class="block h-full w-full overflow-visible"
           >
-            {/* Upper meshing 8-tooth pinion gear (exact pitch-circle contact at d = 126px) */}
+            {/* Upper meshing 12-tooth pinion gear (exact pitch-circle contact) */}
             <g transform={`translate(${CX2.toFixed(2)}, ${CY2.toFixed(2)})`}>
               <g
                 class="motion-reduce:transition-none"
@@ -516,16 +529,16 @@ export default function CogDial(props: CogDialProps) {
               >
                 <path
                   d={PINION_GEAR_PATH}
-                  fill="#0c0f12"
+                  fill="#0b0e12"
                   stroke="#313D4A"
                   stroke-width="1.2"
                   stroke-linejoin="round"
                 />
-                <circle cx="0" cy="0" r="10" fill="#030404" stroke="#283340" stroke-width="1.1" />
+                <circle cx="0" cy="0" r="10" fill="#020304" stroke="#283340" stroke-width="1.1" />
               </g>
             </g>
 
-            {/* Main 16-tooth drive gear */}
+            {/* Main 24-tooth drive gear */}
             <g transform={`translate(${CX1}, ${CY1})`}>
               <g
                 class="motion-reduce:transition-none"
@@ -535,19 +548,21 @@ export default function CogDial(props: CogDialProps) {
               >
                 <path
                   d={MAIN_GEAR_PATH}
-                  fill="#0e1115"
+                  fill="#0b0e12"
                   stroke="#3A4858"
                   stroke-width="1.45"
                   stroke-linejoin="round"
                 />
-                <circle cx="0" cy="0" r="22" fill="#030404" stroke="#2D3844" stroke-width="1.25" />
+                <circle cx="0" cy="0" r="22" fill="#020304" stroke="#2D3844" stroke-width="1.25" />
 
                 {/* Index pin on the 9-o'clock rim: the only colored detail */}
                 <circle
                   cx="-67"
                   cy="0"
                   r="4.2"
-                  fill={`color-mix(in oklab, #2DD4BF ${((1 - deskTravel()) * 100).toFixed(1)}%, #5B9CF6)`}
+                  style={{
+                    fill: `color-mix(in oklab, #2DD4BF ${((1 - deskTravel()) * 100).toFixed(1)}%, #5B9CF6)`,
+                  }}
                 />
               </g>
             </g>
@@ -558,12 +573,12 @@ export default function CogDial(props: CogDialProps) {
       {/* Mobile: bottom dock. A plain pinion rolls along the rack under the labels.
           Drag it or tap a label. */}
       <div
+        ref={mobileDockRef}
         onPointerDown={onMobilePointerDown}
         onPointerMove={onMobilePointerMove}
         onPointerUp={onMobilePointerUp}
         onPointerCancel={onMobilePointerUp}
-        ref={(el: HTMLDivElement) => el.addEventListener('click', onMobileClickCapture, { capture: true })}
-        class="page-arrive-fade pointer-events-auto fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 w-[min(calc(100vw-2rem),380px)] -translate-x-1/2 touch-pan-y overflow-hidden rounded-[18px] border border-line-strong/60 bg-[#08090b]/92 px-3 pt-1 shadow-[inset_0_1px_0_rgba(238,242,245,0.045),0_18px_40px_-18px_rgba(0,0,0,0.95)] backdrop-blur-md select-none lg:hidden"
+        class="page-arrive-fade pointer-events-auto fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 w-[min(calc(100vw-2rem),380px)] -translate-x-1/2 touch-pan-y overflow-hidden rounded-[18px] border border-line-strong/60 bg-[#06080a]/94 px-3 pt-1 shadow-[inset_0_1px_0_rgba(238,242,245,0.045),0_18px_40px_-18px_rgba(0,0,0,0.95)] backdrop-blur-md select-none lg:hidden"
       >
         <ul ref={mobileTrackRef} class="relative m-0 flex w-full list-none p-0">
           <For each={props.sections}>
@@ -581,7 +596,7 @@ export default function CogDial(props: CogDialProps) {
                       e.preventDefault();
                       jumpToIndex(idx(), true);
                     }}
-                    class="block pt-2 pb-2.5 text-center font-display text-[13.5px] tracking-[-0.01em] whitespace-nowrap"
+                    class="flex min-h-11 items-center justify-center font-display text-[13.5px] tracking-[-0.01em] whitespace-nowrap"
                     style={{
                       color: `color-mix(in oklab, var(--color-ink) ${(nearness() * 100).toFixed(1)}%, var(--color-ink-muted))`,
                       transform: `translateY(${(-nearness() * 1.5).toFixed(2)}px)`,
@@ -606,22 +621,24 @@ export default function CogDial(props: CogDialProps) {
         >
           <path
             d={buildRackPath(trackWidth())}
-            fill="#0e1115"
+            fill="#0b0e12"
             stroke="#3A4756"
             stroke-width="1"
             stroke-linejoin="round"
           />
 
           <g transform={`translate(${pinionX().toFixed(2)} ${PINION_CY.toFixed(2)})`}>
-                        <g transform={`rotate(${pinionAngle_m().toFixed(2)})`}>
-              <path d={MOBILE_PINION_PATH} fill="#0e1115" stroke="#3E4F61" stroke-width="1.1" stroke-linejoin="round" />
-              <circle cx="0" cy="0" r="4.4" fill="#050607" stroke="#2D3844" stroke-width="0.9" />
+            <g transform={`rotate(${pinionAngle_m().toFixed(2)})`}>
+              <path d={MOBILE_PINION_PATH} fill="#0b0e12" stroke="#3E4F61" stroke-width="1.1" stroke-linejoin="round" />
+              <circle cx="0" cy="0" r="4.4" fill="#030405" stroke="#2D3844" stroke-width="0.9" />
               {/* Index pin on the rim: cobalt in motion, teal once seated on a section */}
               <circle
                 cx="0"
                 cy="-8"
                 r="1.6"
-                fill={`color-mix(in oklab, #2DD4BF ${((1 - mobileTravel()) * 100).toFixed(1)}%, #5B9CF6)`}
+                style={{
+                  fill: `color-mix(in oklab, #2DD4BF ${((1 - mobileTravel()) * 100).toFixed(1)}%, #5B9CF6)`,
+                }}
               />
             </g>
           </g>

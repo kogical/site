@@ -1,13 +1,12 @@
 # Branding & Logo Assets
 
-The current Kogical mark is an intentional placeholder (`K`) designed to be swapped cleanly when the final logo is ready.
-
 ## Source of Truth
 
-- Primary vector logo: `public/brand/logo.svg`
-- Browser favicon: `public/favicon.svg`
-
-To replace the logo site-wide, overwrite `public/brand/logo.svg` (keeping a square `viewBox`, e.g., `0 0 120 120`) and update `public/favicon.svg` if desired.
+- Transparent square mark (background stripped): `public/brand/logo.svg`
+- Rounded-badge app icon: `public/brand/kogical-icon.svg`
+- Logotype for dark backgrounds (used in the site header): `public/brand/kogical-logotype-dark-bg.svg`
+- Logotype for light backgrounds: `public/brand/kogical-logotype-light-bg.svg`
+- Browser favicons: `public/favicon.svg` and `public/favicon.ico`
 
 ## Optional PNG / WebP Export
 

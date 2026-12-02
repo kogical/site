@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #020303;
-  --color-surface: #0e1115;
-  --color-well: #010101;
-  --color-line: #1c2229;
+  --color-canvas: #010102;
+  --color-surface: #0b0e12;
+  --color-well: #050709;
+  --color-line: #1a2027;
   --color-line-strong: #354250;
 
   --color-ink: #eef2f5;
-  --color-ink-soft: #9ba8b6;
-  --color-ink-muted: #6f7e8e;
+  --color-ink-soft: #a1aebc;
+  --color-ink-muted: #7d8d9e;
 
   --color-cobalt: #5b9cf6;
   --color-detent: #2dd4bf;
@@ -36,6 +36,10 @@
     scrollbar-color: var(--color-line-strong) var(--color-canvas);
   }
 
+  html.lenis {
+    scroll-behavior: auto;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -46,33 +50,49 @@
     margin: 0;
     min-height: 100svh;
     background-color: var(--color-canvas);
-    /* Drafting grid over a barely-there checkerboard: alternate 32px cells are a touch lighter */
+    /* Ultra-quiet drafting grid dimmed beneath a dark vignette so it never competes with text */
     background-image:
-      linear-gradient(to right, rgba(148, 178, 212, 0.036) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 178, 212, 0.036) 1px, transparent 1px),
-      conic-gradient(
-        rgba(148, 178, 212, 0.007) 0 25%,
-        transparent 0 50%,
-        rgba(148, 178, 212, 0.007) 0 75%,
-        transparent 0
-      ),
-      /* Edges fall off slightly so the eye settles on the content column */
-      radial-gradient(130% 90% at 50% 30%, transparent 55%, rgba(0, 0, 0, 0.36) 100%);
+      radial-gradient(120% 85% at 50% 28%, rgba(1, 1, 2, 0.25) 0%, rgba(0, 0, 0, 0.62) 100%),
+      linear-gradient(to right, rgba(148, 178, 212, 0.017) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 178, 212, 0.017) 1px, transparent 1px);
     background-size:
+      100% 100%,
       32px 32px,
-      32px 32px,
-      64px 64px,
-      100% 100%;
-    /* Centered 32px and 64px tiles land 16px apart; shift the checker so its cell edges
-       sit exactly on the grid lines instead of having lines cut through each cell */
+      32px 32px;
     background-position:
+      0 0,
       top center,
-      top center,
-      calc(50% - 16px) 0,
-      0 0;
-    background-repeat: repeat, repeat, repeat, no-repeat;
+      top center;
+    background-repeat: no-repeat, repeat, repeat;
     overflow-x: clip;
     overscroll-behavior-y: none;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --color-canvas: #000000;
+      --color-surface: #0a0d11;
+      --color-well: #050709;
+      --color-line: #3a4654;
+      --color-line-strong: #697b8e;
+      --color-ink: #ffffff;
+      --color-ink-soft: #d5dee7;
+      --color-ink-muted: #b0becd;
+    }
+
+    body {
+      background-image: none;
+    }
   }
 
   ::selection {

@@ -49,7 +49,7 @@ const FOOTER_LINKS = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#020303" />
+    <meta name="theme-color" content="#010102" />
     <meta name="color-scheme" content="dark" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -73,26 +73,25 @@ const FOOTER_LINKS = [
     <header class="relative z-30">
       <div class="flex h-20 items-center justify-between px-5 sm:px-6">
         <a
-          class="group inline-flex items-center gap-3 text-ink-soft transition-colors hover:text-ink"
+          class="group inline-flex min-h-11 items-center opacity-95 transition-opacity hover:opacity-100"
           href="#overview"
           aria-label="Kogical home"
         >
           <img
-            src="/brand/logo.svg"
+            src="/brand/kogical-logotype-dark-bg.svg"
             alt=""
-            width="28"
-            height="28"
-            class="block h-7 w-7 rounded-md opacity-90 transition-opacity group-hover:opacity-100"
+            width="111"
+            height="34"
+            fetchpriority="high"
+            class="block h-[34px] w-auto"
           />
-          <span class="font-display text-lg font-medium tracking-tight">kogical</span>
         </a>
 
         <a
-          class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line/80 bg-surface/60 text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line/80 bg-surface/60 text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
           href="https://github.com/kogical"
           rel="noopener noreferrer"
           aria-label="Kogical on GitHub"
-          title="Kogical on GitHub"
         >
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path
@@ -105,59 +104,27 @@ const FOOTER_LINKS = [
       </div>
     </header>
 
-    <main id="main-content" class="mx-auto max-w-7xl px-5 pb-32 sm:px-8 lg:pl-12 lg:pr-52 lg:pb-24">
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="mx-auto max-w-7xl px-5 pb-32 focus:outline-none sm:px-8 lg:pl-12 lg:pr-52 lg:pb-24"
+    >
       <slot />
     </main>
 
     <CogDial sections={SECTIONS} client:load />
-
-    <script>
-      import Lenis from 'lenis';
-
-      declare global {
-        interface Window {
-          __kogicalLenis?: Lenis;
-        }
-      }
-
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const finePointer = window.matchMedia('(pointer: fine)').matches;
-
-      if (!reducedMotion && finePointer) {
-        const lenis = new Lenis({
-          lerp: 0.14,
-          smoothWheel: true,
-          syncTouch: false,
-        });
-
-        window.__kogicalLenis = lenis;
-
-        let rafId = 0;
-        const raf = (time: number) => {
-          lenis.raf(time);
-          rafId = requestAnimationFrame(raf);
-        };
-        rafId = requestAnimationFrame(raf);
-
-        window.addEventListener('beforeunload', () => {
-          cancelAnimationFrame(rafId);
-          lenis.destroy();
-          delete window.__kogicalLenis;
-        });
-      }
-    </script>
 
     <footer class="border-t border-line bg-well/90">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-5 px-5 py-8 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] text-sm text-ink-muted sm:px-8 lg:pl-12 lg:pr-52 lg:pb-8">
         <p class="m-0">
           <small class="text-sm">&copy; {year} Kogical. Open source, made by hand, one gap at a time.</small>
         </p>
-        <ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-3 p-0">
+        <ul role="list" class="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
           {
             FOOTER_LINKS.map((link) => (
               <li>
                 <a
-                  class="group inline-flex items-center gap-2 text-ink-soft transition-colors hover:text-ink"
+                  class="group inline-flex min-h-11 items-center gap-2 text-ink-soft transition-colors hover:text-ink"
                   href={link.href}
                   rel="noopener noreferrer"
                 >
