@@ -1,0 +1,17 @@
+diff --git a/dist/server.js b/dist/server.js
+index 9df5595e1c83364317fd8cd95a9bf36343d137bc..1fe10910f7d6e3cf7e9b6bb5cc41c53b4a17510c 100644
+--- a/dist/server.js
++++ b/dist/server.js
+@@ -190,8 +190,11 @@ async function renderToStaticMarkup(Component, props, { default: children, ...sl
+ 	if (request && !ctx.event) {
+ 		const astroGlobal = this.result.createAstro({}, null);
+ 		const locals = astroGlobal.locals;
++		// Prerendered pages have no real headers, and Astro warns on any read
++		// of them. Hand Solid a header-less copy so its trace-context lookup
++		// (`traceparent`) doesn't trip that warning.
+ 		ctx.event = {
+-			request,
++			request: astroGlobal.isPrerendered ? new Request(request.url) : request,
+ 			locals: locals ?? {}
+ 		};
+ 	}
