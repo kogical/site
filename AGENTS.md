@@ -1,3 +1,9 @@
+## Documentation Boundaries
+
+- **`AGENTS.md`**: Keep this file strictly to core rules that apply universally across ~99% of agentic runs. Do not add system-specific notes, subsystem details, or one-off learned mistakes here.
+- **`docs/`**: Place technical deep dives, implementation details, system/subsystem-specific guidance, and learned mistakes under `docs/`.
+- **User-facing files (e.g., `README.md`)**: Keep them warm, approachable, and easy to skim. High-level stack/framework notes are fine, but avoid dense technical details or deep dives into how specific routes or internals are implemented—put those in `docs/` instead.
+
 ## Development
 
 When starting the dev server, use background mode:
