@@ -1,0 +1,186 @@
+---
+import '../styles/global.css';
+import { SECTIONS } from '../data/sections';
+import CogDial from '../components/CogDial';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Kogical | Software for the gaps',
+  description = 'Open-source software for the spots where the only options are clunky, proprietary, or missing. Makers of Colecto, an email app for every device, and Fluctus, a dock, battery widget, and glass effects for the KDE Plasma desktop.',
+} = Astro.props;
+
+const year = new Date().getFullYear();
+
+// Footer icons: hand-drawn 24px line glyphs (GitHub mark is filled), all in currentColor
+const FOOTER_LINKS = [
+  {
+    label: 'Colecto',
+    href: 'https://github.com/kogical/colecto',
+    // envelope
+    icon: 'M3.5 6.5h17v11h-17z M3.5 7l8.5 6.5L20.5 7',
+  },
+  {
+    label: 'Fluctus',
+    href: 'https://github.com/kogical/fluctus',
+    // screen with a dock row
+    icon: 'M3.5 4.5h17v15h-17z M7 16.5h2 M11 16.5h2 M15 16.5h2 M5.5 14h13',
+  },
+  {
+    label: 'Condite',
+    href: 'https://github.com/kogical/condite',
+    // archive box
+    icon: 'M3.5 5h17v4h-17z M5 9v10h14V9 M10 13h4',
+  },
+  {
+    label: 'GitHub',
+    href: 'https://github.com/kogical',
+    filled: true,
+    icon: 'M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#020303" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+  </head>
+  <body class="text-ink antialiased">
+    <a
+      class="fixed top-3 left-3 z-50 -translate-y-24 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-canvas transition-transform focus:translate-y-0"
+      href="#main-content"
+    >
+      Skip to main content
+    </a>
+
+    <header class="relative z-30">
+      <div class="flex h-20 items-center justify-between px-5 sm:px-6">
+        <a
+          class="group inline-flex items-center gap-3 text-ink-soft transition-colors hover:text-ink"
+          href="#overview"
+          aria-label="Kogical home"
+        >
+          <img
+            src="/brand/logo.svg"
+            alt=""
+            width="28"
+            height="28"
+            class="block h-7 w-7 rounded-md opacity-90 transition-opacity group-hover:opacity-100"
+          />
+          <span class="font-display text-lg font-medium tracking-tight">kogical</span>
+        </a>
+
+        <a
+          class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line/80 bg-surface/60 text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
+          href="https://github.com/kogical"
+          rel="noopener noreferrer"
+          aria-label="Kogical on GitHub"
+          title="Kogical on GitHub"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+            />
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <main id="main-content" class="mx-auto max-w-7xl px-5 pb-32 sm:px-8 lg:pl-12 lg:pr-52 lg:pb-24">
+      <slot />
+    </main>
+
+    <CogDial sections={SECTIONS} client:load />
+
+    <script>
+      import Lenis from 'lenis';
+
+      declare global {
+        interface Window {
+          __kogicalLenis?: Lenis;
+        }
+      }
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+      if (!reducedMotion && finePointer) {
+        const lenis = new Lenis({
+          lerp: 0.14,
+          smoothWheel: true,
+          syncTouch: false,
+        });
+
+        window.__kogicalLenis = lenis;
+
+        let rafId = 0;
+        const raf = (time: number) => {
+          lenis.raf(time);
+          rafId = requestAnimationFrame(raf);
+        };
+        rafId = requestAnimationFrame(raf);
+
+        window.addEventListener('beforeunload', () => {
+          cancelAnimationFrame(rafId);
+          lenis.destroy();
+          delete window.__kogicalLenis;
+        });
+      }
+    </script>
+
+    <footer class="border-t border-line bg-well/90">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-5 px-5 py-8 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] text-sm text-ink-muted sm:px-8 lg:pl-12 lg:pr-52 lg:pb-8">
+        <p class="m-0">
+          <small class="text-sm">&copy; {year} Kogical. Open source, made by hand, one gap at a time.</small>
+        </p>
+        <ul class="m-0 flex list-none flex-wrap gap-x-6 gap-y-3 p-0">
+          {
+            FOOTER_LINKS.map((link) => (
+              <li>
+                <a
+                  class="group inline-flex items-center gap-2 text-ink-soft transition-colors hover:text-ink"
+                  href={link.href}
+                  rel="noopener noreferrer"
+                >
+                  <svg
+                    class="h-4 w-4 shrink-0 text-ink-muted transition-colors group-hover:text-ink-soft"
+                    viewBox="0 0 24 24"
+                    fill={link.filled ? 'currentColor' : 'none'}
+                    stroke={link.filled ? 'none' : 'currentColor'}
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d={link.icon} fill-rule={link.filled ? 'evenodd' : undefined} clip-rule={link.filled ? 'evenodd' : undefined} />
+                  </svg>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #020303;
+  --color-surface: #0e1115;
+  --color-well: #010101;
+  --color-line: #1c2229;
+  --color-line-strong: #354250;
+
+  --color-ink: #eef2f5;
+  --color-ink-soft: #9ba8b6;
+  --color-ink-muted: #6f7e8e;
+
+  --color-cobalt: #5b9cf6;
+  --color-detent: #2dd4bf;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 24px;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+    accent-color: var(--color-cobalt);
+    scrollbar-color: var(--color-line-strong) var(--color-canvas);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--color-canvas);
+    /* Drafting grid over a barely-there checkerboard: alternate 32px cells are a touch lighter */
+    background-image:
+      linear-gradient(to right, rgba(148, 178, 212, 0.036) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 178, 212, 0.036) 1px, transparent 1px),
+      conic-gradient(
+        rgba(148, 178, 212, 0.007) 0 25%,
+        transparent 0 50%,
+        rgba(148, 178, 212, 0.007) 0 75%,
+        transparent 0
+      ),
+      /* Edges fall off slightly so the eye settles on the content column */
+      radial-gradient(130% 90% at 50% 30%, transparent 55%, rgba(0, 0, 0, 0.36) 100%);
+    background-size:
+      32px 32px,
+      32px 32px,
+      64px 64px,
+      100% 100%;
+    /* Centered 32px and 64px tiles land 16px apart; shift the checker so its cell edges
+       sit exactly on the grid lines instead of having lines cut through each cell */
+    background-position:
+      top center,
+      top center,
+      calc(50% - 16px) 0,
+      0 0;
+    background-repeat: repeat, repeat, repeat, no-repeat;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+  }
+
+  ::selection {
+    background: var(--color-cobalt);
+    color: #091019;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+}
+
+/*
+ * Page arrival: a quick, low-amplitude settle so the page doesn't pop in cold.
+ * Only opacity + a few px of travel; the hero gear outline has its own slower fade.
+ * Never applied to the fixed CogDial (a transformed ancestor would break `position: fixed`).
+ */
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes page-arrive-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+body > header,
+main > *,
+body > footer {
+  animation: page-arrive 560ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+main > :nth-child(1) {
+  animation-delay: 60ms;
+}
+main > :nth-child(n + 2) {
+  animation-delay: 120ms;
+}
+
+.page-arrive-fade {
+  animation: page-arrive-fade 700ms cubic-bezier(0.22, 0.8, 0.3, 1) 200ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body > header,
+  main > *,
+  body > footer,
+  .page-arrive-fade {
+    animation: none;
+  }
+}
+
+/*
+ * Native <details> disclosure animation. `::details-content` + `interpolate-size` let the
+ * browser animate to `height: auto` with no JS. Browsers without `interpolate-size` still
+ * get the fade and open instantly; browsers without `::details-content` simply open/close.
+ */
+@supports selector(::details-content) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 340ms cubic-bezier(0.22, 0.8, 0.3, 1),
+      opacity 260ms ease,
+      content-visibility 340ms allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    details::details-content {
+      transition: none;
+    }
+  }
+}
