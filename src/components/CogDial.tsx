@@ -1,6 +1,7 @@
 import { createSignal, For, onSettled } from 'solid-js';
 import Lenis from 'lenis';
 import { createSpring, rubberBand } from '../lib/spring';
+import { initTermLinks } from '../lib/term-links';
 import type { NavSection } from '../data/sections';
 
 interface CogDialProps {
@@ -597,8 +598,10 @@ export default function CogDial(props: CogDialProps) {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    const cleanupTermLinks = initTermLinks();
 
     return () => {
+      cleanupTermLinks();
       if (rafId) cancelAnimationFrame(rafId);
       if (lenisRafId) cancelAnimationFrame(lenisRafId);
       lenis?.destroy();

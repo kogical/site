@@ -1,0 +1,15 @@
+.git
+.github
+.agents
+.claude
+.vscode
+node_modules
+dist
+docs
+scripts
+README.md
+AGENTS.md
+CLAUDE.md
+skills-lock.json
+Dockerfile
+.dockerignore

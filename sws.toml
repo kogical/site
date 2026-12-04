@@ -1,0 +1,53 @@
+[general]
+host = "0.0.0.0"
+port = 8080
+root = "/public"
+log-level = "warn"
+
+# Serve pre-compressed .br / .zst / .gz sidecars directly from disk (zero runtime CPU)
+compression-static = true
+compression = false
+
+# Use explicit per-path Cache-Control rules below instead of SWS defaults
+cache-control-headers = false
+security-headers = false
+health = true
+directory-listing = false
+
+[advanced]
+
+# Default security headers on all responses
+[[advanced.headers]]
+source = "**/*"
+[advanced.headers.headers]
+X-Content-Type-Options = "nosniff"
+Referrer-Policy = "strict-origin-when-cross-origin"
+X-Frame-Options = "DENY"
+
+# Content-hashed Astro bundles: cache forever
+[[advanced.headers]]
+source = "/_astro/**"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=31536000, immutable"
+
+# HTML: always revalidate so new deploys appear immediately through Cloudflare
+[[advanced.headers]]
+source = "**/*.html"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=0, must-revalidate"
+
+[[advanced.headers]]
+source = "/"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=0, must-revalidate"
+
+# Brand SVGs, icons, images
+[[advanced.headers]]
+source = "/brand/**"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=86400"
+
+[[advanced.headers]]
+source = "*.{svg,ico,webp,png}"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=86400"
