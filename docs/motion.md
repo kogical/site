@@ -23,8 +23,8 @@ In practice:
 
 `src/styles/global.css` (`page-arrive`): header, each `main > *` and the footer fade in over ~560ms
 with 6px of upward travel. Keep it that small. Do not put this animation on the `CogDial` or any
-ancestor of it: a transformed ancestor breaks `position: fixed`. The mobile dock uses the
-opacity-only `.page-arrive-fade` instead.
+ancestor of it: a transformed ancestor breaks `position: fixed`. The header, which contains
+`CogDial`, uses the opacity-only `page-arrive-fade` keyframes instead. It also clips sideways overflow (`overflow-x: clip`), so an open breadcrumb menu can never widen the page.
 
 ## Hero gear outline (`MathGearDiagram.tsx`)
 
@@ -55,20 +55,37 @@ deltas, not wall time. When the tab is hidden, the animation pauses, and when yo
 where it was. Do not move the turn to a CSS animation: CSS timelines keep running in hidden
 tabs, so the cog jumps when you return.
 
-## Mobile dock (rack and pinion)
+## Mobile section breadcrumb
 
-`CogDial.tsx`, below `lg`. A pinion rolls along a straight rack under the section labels. Its rotation
-is `x / pitchRadius`, so the teeth stay meshed at every position.
+`CogDial.tsx`, below `lg`. There is no bottom bar on mobile. The header reads
+`Kogical / ⚙ Colecto`: a small 8-tooth gear and the current section name, next to the logo.
+Styles are the `.crumb*` rules in `global.css`.
 
-- Position is driven by a damped spring (`src/lib/spring.ts`), never by CSS transitions toggled on
-  lock/unlock. Toggling transitions is what made the old dock snap.
-- Dragging takes pointer capture only after 8px of travel, so a tap still reaches the label link.
-- On release, the fling velocity is projected to pick a section, and the spring keeps that momentum.
-- After a tap or drag, the pinion holds its chosen section while the page scrolls there, so it does not
-  retrace the intermediate sections.
-- The pinion and wave-rack use the same smooth Bezier lobe profile as the desktop dial: 10 chunky rounded teeth, a minimalist hub, and the rim index pin. No scale ticks under the labels. Fine teeth, dashed rings, and crosshairs read as noise at phone size.
-- Label brightness and the rim index pin color depend on how far the pinion is from a detent. They are
-  continuous, not on/off.
+- The gear's rotation comes from the same spring as the desktop dial (scroll warp, detents,
+  no overshoot), at four teeth per section. It turns only while the page scrolls.
+- All section names share one grid cell, so the button never changes width. The current one fades
+  in, and the old one drifts out in the direction the page moved.
+- Tapping opens a short menu (name plus `shortTitle`). It closes on a pick, a tap outside, Escape
+  (focus returns to the button), or crossing the `lg` breakpoint. It is `inert` while closed.
+- The menu is opaque on purpose. The header's arrival animation makes it a backdrop root, so a
+  `backdrop-filter` there would blur only the header veil, not the page.
+- Rejected before this: a floating bottom pill with a sliding thumb, and before that a
+  rack-and-pinion dock. Both were bulky, and the bottom edge belongs to the system gestures.
+  An edge-peeking dial (fights the scroll bar and back swipe) and a bottom "horizon" dial (too tall)
+  were also considered.
+
+`CogDial` is rendered inside the header (`BaseLayout.astro`) so the breadcrumb sits in the header's
+flow. The desktop dial inside it is `position: fixed`, so the header must never get a `transform`,
+`filter`, or `backdrop-filter`: any of those would trap the dial inside the header box.
+
+## Mobile layout
+
+- Nothing may make the document wider than the viewport. Phones let you pan or zoom out into the
+  extra width, and the sticky header and fixed dock then look like they stop following the page.
+  The hero glow (300% wide) and the hidden glossary cards used to do this (720px document on a
+  390px phone). `main` has `overflow-x: clip` below `lg` to contain them; check
+  `document.documentElement.scrollWidth === innerWidth` after adding anything that bleeds.
+- The header respects `env(safe-area-inset-*)` (the viewport uses `viewport-fit=cover`).
 
 ## Disclosures
 

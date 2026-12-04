@@ -227,7 +227,7 @@ export default function MathGearDiagram() {
       />
       <svg
         viewBox="0 0 360 360"
-        class="h-auto w-full max-w-[340px] lg:max-w-[380px]"
+        class="h-auto w-full max-w-[min(64vw,240px)] sm:max-w-[340px] lg:max-w-[380px]"
         fill="none"
         focusable="false"
       >

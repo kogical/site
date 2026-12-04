@@ -12,9 +12,9 @@ import { COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sect
     id="overview"
     tabindex="-1"
     aria-labelledby="overview-heading"
-    class="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center border-b border-line py-10 focus:outline-none lg:py-14"
+    class="relative isolate flex flex-col justify-center border-b border-line pt-8 pb-10 focus:outline-none sm:min-h-[calc(100svh-4rem)] sm:py-10 lg:py-14"
   >
-    <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.85fr)] lg:gap-12">
+    <div class="grid items-center gap-6 sm:gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.85fr)] lg:gap-12">
       <header>
         <h1
           id="overview-heading"
@@ -49,7 +49,7 @@ import { COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sect
     <ul
       role="list"
       aria-label="Projects overview"
-      class="mt-14 grid list-none divide-y divide-line border-t border-line p-0 sm:grid-cols-2 sm:divide-x sm:divide-y-0"
+      class="mt-8 grid list-none divide-y divide-line border-t border-line p-0 sm:mt-14 sm:grid-cols-2 sm:divide-x sm:divide-y-0"
     >
       <li class="flex flex-col gap-2 py-5 sm:pr-8 sm:pl-0">
         <a
@@ -102,7 +102,7 @@ import { COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sect
     id="colecto"
     tabindex="-1"
     aria-labelledby="colecto-heading"
-    class="project-section project-section-colecto py-16 focus:outline-none lg:py-24"
+    class="project-section project-section-colecto py-12 focus:outline-none sm:py-16 lg:py-24"
   >
     <header class="flex flex-wrap items-end justify-between gap-6">
       <div class="flex max-w-2xl items-start gap-4 sm:gap-5">
@@ -216,7 +216,7 @@ docker compose up -d &amp;&amp; docker compose exec colecto cat /data/access-tok
     id="fluctus"
     tabindex="-1"
     aria-labelledby="fluctus-heading"
-    class="project-section project-section-fluctus py-16 focus:outline-none lg:py-24"
+    class="project-section project-section-fluctus py-12 focus:outline-none sm:py-16 lg:py-24"
   >
     <header data-fluctus-glass-host class="relative isolate flex flex-wrap items-end justify-between gap-6">
       <FluctusGlassHeader client:visible={{ rootMargin: '120px' }} />
