@@ -1,10 +1,14 @@
 # syntax=docker/dockerfile:1.7
 
-# Stage 1: build static site once on the native runner (no QEMU needed for multi-arch)
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.5-alpine AS build
+# Stage 1: build static site once on the native runner (glibc needed for @solidjs/compiler)
+FROM --platform=$BUILDPLATFORM oven/bun:1.4.5-slim AS build
 WORKDIR /app
 
-RUN apk add --no-cache brotli zstd gzip
+ENV ASTRO_TELEMETRY_DISABLED=1
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends brotli zstd gzip \
+ && rm -rf /var/lib/apt/lists/*
 
 COPY package.json bun.lock ./
 COPY patches ./patches
