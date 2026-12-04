@@ -5,6 +5,8 @@ interface SpringOptions {
   damping: number;
   /** Settle threshold in value units. */
   precision?: number;
+  /** Guarantee monotonic approach to target with zero overshoot. */
+  noOvershoot?: boolean;
 }
 
 /**
@@ -17,6 +19,8 @@ interface SpringOptions {
  */
 export function createSpring(initial: number, opts: SpringOptions) {
   const precision = opts.precision ?? 0.0005;
+  const noOvershoot = opts.noOvershoot ?? false;
+  const omega = Math.sqrt(opts.stiffness);
   const [value, setValue] = createSignal(initial, { ownedWrite: true });
   let pos = initial;
   let vel = 0;
@@ -34,9 +38,15 @@ export function createSpring(initial: number, opts: SpringOptions) {
     // Fixed small substeps keep stiff springs stable on low frame rates
     while (dt > 0) {
       const h = Math.min(dt, 1 / 240);
-      const accel = -opts.stiffness * (pos - target) - opts.damping * vel;
+      const prevDist = pos - target;
+      const accel = -opts.stiffness * prevDist - opts.damping * vel;
       vel += accel * h;
       pos += vel * h;
+      if (noOvershoot && prevDist !== 0 && (pos - target) * prevDist <= 0) {
+        pos = target;
+        vel = 0;
+        break;
+      }
       dt -= h;
     }
     if (Math.abs(pos - target) < precision && Math.abs(vel) < precision * 10) {
@@ -58,16 +68,42 @@ export function createSpring(initial: number, opts: SpringOptions) {
   return {
     value,
     get: () => pos,
+    getVelocity: () => vel,
     setTarget(next: number) {
       target = next;
       if (reduced()) {
         this.jump(next);
         return;
       }
+      if (noOvershoot) {
+        const dist = target - pos;
+        if (dist === 0) {
+          vel = 0;
+        } else if (vel * dist < 0) {
+          // Never coast backwards away from the new target
+          vel = 0;
+        } else {
+          // Cap speed below omega * |dist| so critically damped motion never overshoots
+          const maxSpeed = omega * Math.abs(dist) * 0.92;
+          if (Math.abs(vel) > maxSpeed) {
+            vel = Math.sign(dist) * maxSpeed;
+          }
+        }
+      }
       if (next !== pos || vel !== 0) start();
     },
     setVelocity(v: number) {
-      vel = v;
+      if (noOvershoot) {
+        const dist = target - pos;
+        if (dist === 0 || v * dist <= 0) {
+          vel = 0;
+        } else {
+          const maxSpeed = omega * Math.abs(dist) * 0.92;
+          vel = Math.sign(dist) * Math.min(Math.abs(v), maxSpeed);
+        }
+      } else {
+        vel = v;
+      }
       start();
     },
     /** Move immediately with no animation (drag following, initial sync). */

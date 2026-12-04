@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #010102;
-  --color-surface: #0b0e12;
-  --color-well: #050709;
-  --color-line: #1a2027;
-  --color-line-strong: #354250;
+  --color-canvas: oklab(0.04 0.001 -0.004);
+  --color-surface: oklab(0.1624 -0.0024 -0.0095);
+  --color-well: oklab(0.1265 -0.0031 -0.0062);
+  --color-line: oklab(0.2407 -0.0049 -0.0153);
+  --color-line-strong: oklab(0.3734 -0.0098 -0.0278);
 
-  --color-ink: #eef2f5;
-  --color-ink-soft: #a1aebc;
-  --color-ink-muted: #7d8d9e;
+  --color-ink: oklab(0.959 -0.003 -0.0051);
+  --color-ink-soft: oklab(0.7451 -0.0085 -0.0234);
+  --color-ink-muted: oklab(0.6364 -0.0108 -0.0297);
 
-  --color-cobalt: #5b9cf6;
-  --color-detent: #2dd4bf;
+  --color-cobalt: oklab(0.6902 -0.0338 -0.1453);
+  --color-detent: oklab(0.7845 -0.1325 -0.0044);
 
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -29,7 +29,7 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    scroll-padding-top: 24px;
+    scroll-padding-top: 84px;
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
     accent-color: var(--color-cobalt);
@@ -50,20 +50,17 @@
     margin: 0;
     min-height: 100svh;
     background-color: var(--color-canvas);
-    /* Ultra-quiet drafting grid dimmed beneath a dark vignette so it never competes with text */
+    /* Ultra-quiet drafting grid uniformly across the deep dark canvas */
     background-image:
-      radial-gradient(120% 85% at 50% 28%, rgba(1, 1, 2, 0.25) 0%, rgba(0, 0, 0, 0.62) 100%),
-      linear-gradient(to right, rgba(148, 178, 212, 0.017) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 178, 212, 0.017) 1px, transparent 1px);
+      linear-gradient(to right, oklab(0.753 -0.0185 -0.0563 / 0.009) 1px, transparent 1px),
+      linear-gradient(to bottom, oklab(0.753 -0.0185 -0.0563 / 0.009) 1px, transparent 1px);
     background-size:
-      100% 100%,
       32px 32px,
       32px 32px;
     background-position:
-      0 0,
       top center,
       top center;
-    background-repeat: no-repeat, repeat, repeat;
+    background-repeat: repeat, repeat;
     overflow-x: clip;
     overscroll-behavior-y: none;
   }
@@ -80,14 +77,14 @@
 
   @media (prefers-contrast: more) {
     :root {
-      --color-canvas: #000000;
-      --color-surface: #0a0d11;
-      --color-well: #050709;
-      --color-line: #3a4654;
-      --color-line-strong: #697b8e;
-      --color-ink: #ffffff;
-      --color-ink-soft: #d5dee7;
-      --color-ink-muted: #b0becd;
+      --color-canvas: oklab(0 0 0);
+      --color-surface: oklab(0.1577 -0.0024 -0.0096);
+      --color-well: oklab(0.1265 -0.0031 -0.0062);
+      --color-line: oklab(0.3892 -0.0086 -0.0272);
+      --color-line-strong: oklab(0.5752 -0.0125 -0.034);
+      --color-ink: oklab(1 0 0);
+      --color-ink-soft: oklab(0.8964 -0.0059 -0.0146);
+      --color-ink-muted: oklab(0.7954 -0.009 -0.0247);
     }
 
     body {
@@ -97,7 +94,7 @@
 
   ::selection {
     background: var(--color-cobalt);
-    color: #091019;
+    color: oklab(0.1707 -0.0057 -0.0211);
   }
 
   :focus-visible {
@@ -138,10 +135,33 @@
   }
 }
 
-body > header,
 main > *,
 body > footer {
   animation: page-arrive 560ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+body > header {
+  animation: page-arrive-fade 420ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+/*
+ * Pre-dithered lossless WebP alpha veil for the sticky header (1.1 KB, inlined by Vite):
+ * solid canvas black behind the header, fading smoothly to transparent with zero 8-bit banding.
+ */
+.header-veil {
+  background-image: linear-gradient(
+    to bottom in oklab,
+    oklab(0.04 0.001 -0.004 / 1) 0%,
+    oklab(0.04 0.001 -0.004 / 0.94) 24%,
+    oklab(0.04 0.001 -0.004 / 0.72) 45%,
+    oklab(0.04 0.001 -0.004 / 0.42) 64%,
+    oklab(0.04 0.001 -0.004 / 0.18) 80%,
+    oklab(0.04 0.001 -0.004 / 0.05) 92%,
+    oklab(0.04 0.001 -0.004 / 0) 100%
+  );
+  background-image: url('../assets/header-veil.webp');
+  background-repeat: repeat-x;
+  background-size: 128px 100%;
 }
 
 main > :nth-child(1) {
@@ -181,17 +201,151 @@ main > :nth-child(n + 2) {
     transition:
       block-size 340ms cubic-bezier(0.22, 0.8, 0.3, 1),
       opacity 260ms ease,
+      overflow 340ms allow-discrete,
       content-visibility 340ms allow-discrete;
   }
 
   details[open]::details-content {
     block-size: auto;
     opacity: 1;
+    overflow: visible;
   }
 
   @media (prefers-reduced-motion: reduce) {
     details::details-content {
       transition: none;
     }
+  }
+}
+
+/*
+ * Non-invasive inline glossary term links:
+ * No text color change, just a subtle wavy underline.
+ * Desktop hover/focus opens the card (with clickable "Learn more"); clicking the word navigates directly.
+ * Touch devices open the card on tap via [data-open], with "Learn more" inside the card.
+ */
+.term-link {
+  color: inherit;
+  cursor: pointer;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: oklab(0.6364 -0.0108 -0.0297 / 0.42);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: auto;
+  transition: text-decoration-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .term-wrap:hover .term-link,
+  .term-link:focus-visible {
+    text-decoration-color: oklab(0.959 -0.003 -0.0051 / 0.72);
+  }
+}
+
+.term-card {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 45;
+  width: min(16.5rem, calc(100vw - 2rem));
+  padding: 0.75rem 0.875rem;
+  border-radius: 12px;
+  border: 1px solid var(--color-line-strong);
+  background-color: oklab(0.145 -0.0026 -0.008 / 0.96);
+  box-shadow:
+    inset 0 1px 0 oklab(0.959 -0.003 -0.0051 / 0.05),
+    0 18px 38px -14px oklab(0 0 0 / 0.92);
+  backdrop-filter: blur(12px);
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: bottom center;
+  transform: translateX(calc(-50% + var(--term-shift, 0px))) translateY(4px) scale(0.96);
+  transition:
+    opacity 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0ms linear 140ms;
+}
+
+/* Invisible hover bridge so moving from the word up into "Learn more" keeps the card open */
+.term-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+}
+
+.term-card-left {
+  left: 0;
+  transform-origin: bottom left;
+  transform: translateX(var(--term-shift, 0px)) translateY(4px) scale(0.96);
+}
+
+.term-card-right {
+  left: auto;
+  right: 0;
+  transform-origin: bottom right;
+  transform: translateX(var(--term-shift, 0px)) translateY(4px) scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .term-wrap:hover .term-card,
+  .term-wrap:focus-within .term-card {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(calc(-50% + var(--term-shift, 0px))) translateY(0) scale(1);
+    transition:
+      opacity 160ms cubic-bezier(0.23, 1, 0.32, 1) 110ms,
+      transform 160ms cubic-bezier(0.23, 1, 0.32, 1) 110ms,
+      visibility 0ms linear 110ms;
+  }
+
+  .term-wrap:hover .term-card-left,
+  .term-wrap:focus-within .term-card-left,
+  .term-wrap:hover .term-card-right,
+  .term-wrap:focus-within .term-card-right {
+    transform: translateX(var(--term-shift, 0px)) translateY(0) scale(1);
+  }
+}
+
+.term-wrap[data-open] .term-card {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(calc(-50% + var(--term-shift, 0px))) translateY(0) scale(1);
+  transition:
+    opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0ms linear 0ms;
+}
+
+.term-wrap[data-open] .term-card-left,
+.term-wrap[data-open] .term-card-right {
+  transform: translateX(var(--term-shift, 0px)) translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-card,
+  .term-wrap:hover .term-card,
+  .term-wrap:focus-within .term-card,
+  .term-wrap[data-open] .term-card {
+    transform: translateX(calc(-50% + var(--term-shift, 0px)));
+  }
+
+  .term-card-left,
+  .term-card-right,
+  .term-wrap:hover .term-card-left,
+  .term-wrap:focus-within .term-card-left,
+  .term-wrap[data-open] .term-card-left,
+  .term-wrap:hover .term-card-right,
+  .term-wrap:focus-within .term-card-right,
+  .term-wrap[data-open] .term-card-right {
+    transform: translateX(var(--term-shift, 0px));
   }
 }
