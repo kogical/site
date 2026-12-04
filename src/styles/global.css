@@ -14,6 +14,22 @@
   --color-cobalt: oklab(0.6902 -0.0338 -0.1453);
   --color-detent: oklab(0.7845 -0.1325 -0.0044);
 
+  /* Colecto brand palette (derived from colecto_palette.dart dark theme) */
+  --color-colecto: oklab(0.8297 -0.0669 0.0332);
+  --color-colecto-hover: oklab(0.8738 -0.0554 0.0274);
+  --color-colecto-ink: oklab(0.2153 -0.016 0.0073);
+  --color-colecto-surface: oklab(0.2244 -0.0088 0.0033);
+  --color-colecto-well: oklab(0.1951 -0.0071 0.002);
+  --color-colecto-line: oklab(0.3148 -0.0143 0.0049);
+
+  /* Fluctus brand palette (derived from Plasma Breeze sky blue & logo.svg) */
+  --color-fluctus: oklab(0.7453 -0.0706 -0.1059);
+  --color-fluctus-hover: oklab(0.7865 -0.0646 -0.0903);
+  --color-fluctus-ink: oklab(0.1825 -0.009 -0.0238);
+  --color-fluctus-surface: oklab(0.2166 -0.0036 -0.0215);
+  --color-fluctus-well: oklab(0.195 -0.0028 -0.0197);
+  --color-fluctus-line: oklab(0.3187 -0.0078 -0.0393);
+
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -85,10 +101,17 @@
       --color-ink: oklab(1 0 0);
       --color-ink-soft: oklab(0.8964 -0.0059 -0.0146);
       --color-ink-muted: oklab(0.7954 -0.009 -0.0247);
+      --color-colecto-line: oklab(0.49 -0.025 0.01);
+      --color-fluctus-line: oklab(0.51 -0.018 -0.062);
     }
 
     body {
       background-image: none;
+    }
+
+    .project-section::before,
+    .project-section::after {
+      display: none;
     }
   }
 
@@ -443,5 +466,231 @@ main > :nth-child(n + 2) {
   .term-wrap:focus-within .term-card-right,
   .term-wrap[data-open] .term-card-right {
     transform: translateX(var(--term-shift, 0px));
+  }
+}
+
+/*
+ * Per-project brand presence:
+ * A soft oklab atmosphere anchored near each project's icon and title, plus scoped selection
+ * and focus rings matching the product's own palette.
+ *
+ * The wash is an ellipse sized by `closest-side`, so it always reaches zero alpha well inside
+ * its own box (no rectangular edge anywhere). The stops follow a Gaussian-like curve instead
+ * of a linear ramp, which hides the ring where the falloff ends. `::after` lays a faint
+ * normal-blended noise over the same ellipse to dither the 8-bit steps of a very dark glow.
+ * `isolation` keeps the negative z-index inside the section even when the page-arrival
+ * animation (which would otherwise create the stacking context) is turned off.
+ *
+ * Geometry is mirrored by FLUCTUS_WASH in src/lib/fluctus-backdrop.ts: spans the section's
+ * full content column (`left: 0; width: 100%`, aligned with the horizontal dividers).
+ */
+.project-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.project-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 18rem;
+  pointer-events: none;
+  z-index: -1;
+  background-image: linear-gradient(
+    to bottom in oklab,
+    oklab(var(--wash) / 0) 0%,
+    oklab(var(--wash) / calc(var(--wash-peak) * 0.72)) 32%,
+    oklab(var(--wash) / calc(var(--wash-peak) * 1)) 52%,
+    oklab(var(--wash) / calc(var(--wash-peak) * 0.62)) 74%,
+    oklab(var(--wash) / 0) 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    oklab(0 0 0 / 0) 0%,
+    oklab(0 0 0 / 1) 10%,
+    oklab(0 0 0 / 1) 90%,
+    oklab(0 0 0 / 0) 100%
+  );
+}
+
+.project-section-colecto {
+  --wash: 0.8297 -0.0669 0.0332;
+  --wash-peak: 0.075;
+}
+
+.project-section-colecto ::selection {
+  background: var(--color-colecto);
+  color: var(--color-colecto-ink);
+}
+
+.project-section-colecto :focus-visible {
+  outline-color: var(--color-colecto);
+}
+
+.project-section-fluctus {
+  --wash: 0.7453 -0.0706 -0.1059;
+  --wash-peak: 0.085;
+}
+
+.project-section-fluctus ::selection {
+  background: var(--color-fluctus);
+  color: var(--color-fluctus-ink);
+}
+
+.project-section-fluctus :focus-visible {
+  outline-color: var(--color-fluctus);
+}
+
+.project-icon {
+  box-shadow:
+    0 12px 28px -12px oklab(0 0 0 / 0.85),
+    0 0 0 1px oklab(1 0 0 / 0.08);
+}
+
+@media (forced-colors: active) {
+  .project-section::before,
+  .project-section::after,
+  .fluctus-glass-stage {
+    display: none;
+  }
+
+  .project-icon {
+    box-shadow: none;
+    outline: 1px solid CanvasText;
+  }
+}
+
+/*
+ * Fluctus Liquid Glass behind the Fluctus section header (FluctusGlassHeader.tsx).
+ * The stage bleeds past the header and dissolves into the page with a smoothstep mask on all
+ * four sides; the glass slab (header + pad) always sits inside the fully opaque core.
+ * The mask also makes the stage a backdrop root, so the CSS fallback's backdrop-filter only
+ * sees the painted plate underneath it.
+ */
+@property --lp {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.fluctus-glass-stage {
+  --glass-bleed-x: 64px;
+  --glass-bleed-y: 72px;
+  --glass-pad-x: 12px;
+  --glass-pad-y: 18px;
+  --glass-radius: 24px;
+  --glass-fade-x: calc(var(--glass-bleed-x) - var(--glass-pad-x));
+  --glass-fade-y: calc(var(--glass-bleed-y) - var(--glass-pad-y));
+  position: absolute;
+  inset: calc(-1 * var(--glass-bleed-y)) calc(-1 * var(--glass-bleed-x));
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 420ms cubic-bezier(0.22, 0.8, 0.3, 1);
+  mask-image:
+    linear-gradient(
+      to right,
+      oklab(0 0 0 / 0) 0%,
+      oklab(0 0 0 / 0.08) calc(var(--glass-fade-x) * 0.2),
+      oklab(0 0 0 / 0.32) calc(var(--glass-fade-x) * 0.45),
+      oklab(0 0 0 / 0.72) calc(var(--glass-fade-x) * 0.75),
+      oklab(0 0 0 / 1) var(--glass-fade-x),
+      oklab(0 0 0 / 1) calc(100% - var(--glass-fade-x)),
+      oklab(0 0 0 / 0.72) calc(100% - var(--glass-fade-x) * 0.75),
+      oklab(0 0 0 / 0.32) calc(100% - var(--glass-fade-x) * 0.45),
+      oklab(0 0 0 / 0.08) calc(100% - var(--glass-fade-x) * 0.2),
+      oklab(0 0 0 / 0) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      oklab(0 0 0 / 0) 0%,
+      oklab(0 0 0 / 0.08) calc(var(--glass-fade-y) * 0.2),
+      oklab(0 0 0 / 0.32) calc(var(--glass-fade-y) * 0.45),
+      oklab(0 0 0 / 0.72) calc(var(--glass-fade-y) * 0.75),
+      oklab(0 0 0 / 1) var(--glass-fade-y),
+      oklab(0 0 0 / 1) calc(100% - var(--glass-fade-y)),
+      oklab(0 0 0 / 0.72) calc(100% - var(--glass-fade-y) * 0.75),
+      oklab(0 0 0 / 0.32) calc(100% - var(--glass-fade-y) * 0.45),
+      oklab(0 0 0 / 0.08) calc(100% - var(--glass-fade-y) * 0.2),
+      oklab(0 0 0 / 0) 100%
+    );
+  mask-composite: intersect;
+}
+
+@media (min-width: 640px) {
+  .fluctus-glass-stage {
+    --glass-bleed-x: 132px;
+    --glass-bleed-y: 112px;
+    --glass-pad-x: 28px;
+    --glass-pad-y: 26px;
+    --glass-radius: 30px;
+  }
+}
+
+.fluctus-glass-stage.is-painted {
+  opacity: 1;
+}
+
+.fluctus-glass-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fluctus-glass-gpu {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.fluctus-glass-stage.is-live .fluctus-glass-gpu {
+  opacity: 1;
+}
+
+/* Once the live canvas has faded in over them, drop the 2D plate and CSS slab from compositing. */
+.fluctus-glass-stage.is-live .fluctus-glass-plate,
+.fluctus-glass-stage.is-live .fluctus-glass-fallback {
+  visibility: hidden;
+  transition: visibility 0s linear 260ms;
+}
+
+/* CSS glass for browsers without WebGPU (or after a lost device). */
+.fluctus-glass-fallback {
+  position: absolute;
+  border: 1px solid oklab(0.959 -0.003 -0.0051 / 0.14);
+  background-color: oklab(0.04 0.001 -0.004 / 0.42);
+  background-image: radial-gradient(
+    16rem circle at var(--lx, 50%) var(--ly, 0px) in oklab,
+    oklab(0.8716 -0.0545 -0.0602 / calc(0.08 * var(--lp))),
+    oklab(0.8716 -0.0545 -0.0602 / 0)
+  );
+  box-shadow:
+    inset 0 1px 0 oklab(1 0 0 / 0.16),
+    inset 0 -1px 0 oklab(1 0 0 / 0.04),
+    0 18px 40px -18px oklab(0 0 0 / 0.85);
+  backdrop-filter: blur(14px) saturate(1.3) brightness(0.84);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3) brightness(0.84);
+  transition: --lp 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fluctus-glass-stage,
+  .fluctus-glass-gpu,
+  .fluctus-glass-fallback {
+    transition: none;
+  }
+
+  .fluctus-glass-stage.is-live .fluctus-glass-plate,
+  .fluctus-glass-stage.is-live .fluctus-glass-fallback {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .fluctus-glass-stage {
+    display: none;
   }
 }

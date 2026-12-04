@@ -10,8 +10,7 @@ const { term, align = 'center' } = Astro.props;
 const entry = GLOSSARY[term];
 ---
 
-<span class="term-wrap relative inline" data-term-wrap>
-  <a
+<span class="term-wrap relative inline" data-term-wrap><a
     href={entry.href}
     target="_blank"
     rel="noopener noreferrer"
@@ -51,5 +50,4 @@ const entry = GLOSSARY[term];
       </span>
       <span aria-hidden="true">↗</span>
     </a>
-  </span>
-</span>
+  </span></span>

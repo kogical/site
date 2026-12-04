@@ -115,18 +115,17 @@ function buildFluidRackPath(width: number): string {
 }
 
 /**
- * 4 detent pills fanned cleanly along the left arc of the main gear centered at (220, 204).
+ * 3 detent pills fanned symmetrically along the left arc of the main gear centered at (220, 204).
  */
 const ARC_SLOTS = [
-  { angleDeg: 54, topPx: 88, rightPx: 92 },
-  { angleDeg: 18, topPx: 152, rightPx: 118 },
-  { angleDeg: -18, topPx: 220, rightPx: 118 },
-  { angleDeg: -54, topPx: 284, rightPx: 92 },
+  { angleDeg: 36, topPx: 123, rightPx: 108 },
+  { angleDeg: 0, topPx: 191, rightPx: 122 },
+  { angleDeg: -36, topPx: 259, rightPx: 108 },
 ];
 
 // 2 teeth (36 deg) per section on the 20-tooth main gear
 const DETENT_STEP = 36;
-const START_ANGLE = 54;
+const START_ANGLE = 36;
 
 /**
  * Strictly monotonic periodic warp that gently biases scroll progress toward

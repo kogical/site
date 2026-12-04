@@ -8,7 +8,6 @@ export const SECTIONS: NavSection[] = [
   { id: 'overview', label: 'Kogical', shortTitle: 'Workshop' },
   { id: 'colecto', label: 'Colecto', shortTitle: 'Mail' },
   { id: 'fluctus', label: 'Fluctus', shortTitle: 'Plasma' },
-  { id: 'condite', label: 'Condite', shortTitle: 'Archive' },
 ];
 
 export interface ColectoPillar {

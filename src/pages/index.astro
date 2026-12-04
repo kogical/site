@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MathGearDiagram from '../components/MathGearDiagram';
+import FluctusGlassHeader from '../components/FluctusGlassHeader';
 import TermLink from '../components/TermLink.astro';
 import { COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sections';
 ---
@@ -27,13 +28,13 @@ import { COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sect
         </p>
         <p class="mt-7 flex flex-wrap gap-3">
           <a
-            class="inline-flex min-h-11 items-center rounded-full bg-ink px-6 text-sm font-semibold text-canvas transition-colors hover:bg-[oklab(0.9074_-0.0075_-0.0165)] active:translate-y-px"
+            class="inline-flex min-h-11 items-center gap-2 rounded-full bg-colecto px-6 text-sm font-semibold text-colecto-ink transition-colors hover:bg-colecto-hover active:translate-y-px"
             href="#colecto"
           >
             Get Colecto
           </a>
           <a
-            class="inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-6 text-sm font-medium text-ink transition-colors hover:border-ink-muted active:translate-y-px"
+            class="inline-flex min-h-11 items-center gap-2 rounded-full border border-fluctus-line bg-fluctus-surface px-6 text-sm font-medium text-ink transition-colors hover:border-fluctus/70 active:translate-y-px"
             href="#fluctus"
           >
             See Fluctus
@@ -48,36 +49,50 @@ import { COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sect
     <ul
       role="list"
       aria-label="Projects overview"
-      class="mt-14 grid list-none divide-y divide-line border-t border-line p-0 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+      class="mt-14 grid list-none divide-y divide-line border-t border-line p-0 sm:grid-cols-2 sm:divide-x sm:divide-y-0"
     >
-      <li class="flex flex-col gap-1.5 py-5 sm:pr-6 sm:pl-0">
-        <a class="font-display text-lg font-medium text-ink underline decoration-transparent underline-offset-4 transition-colors hover:decoration-line-strong" href="#colecto">
-          Colecto
+      <li class="flex flex-col gap-2 py-5 sm:pr-8 sm:pl-0">
+        <a
+          class="group inline-flex items-center gap-3 self-start font-display text-lg font-medium text-ink"
+          href="#colecto"
+        >
+          <img
+            src="/projects/colecto.svg"
+            alt=""
+            width="32"
+            height="32"
+            class="project-icon h-8 w-8 shrink-0 rounded-[8px]"
+          />
+          <span class="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-colecto/80">
+            Colecto
+          </span>
         </a>
-        <p class="m-0 text-sm leading-relaxed text-ink-soft">
+        <p class="m-0 max-w-md text-sm leading-relaxed text-ink-soft">
           An email app for your phone and computer that works with most email accounts.
         </p>
-        <span class="mt-auto pt-2 text-xs text-ink-muted">In beta, free and open source</span>
+        <span class="mt-auto pt-2 text-xs text-colecto/85">In beta, free and open source</span>
       </li>
 
-      <li class="flex flex-col gap-1.5 py-5 sm:px-6">
-        <a class="font-display text-lg font-medium text-ink underline decoration-transparent underline-offset-4 transition-colors hover:decoration-line-strong" href="#fluctus">
-          Fluctus
+      <li class="flex flex-col gap-2 py-5 sm:pl-8 sm:pr-0">
+        <a
+          class="group inline-flex items-center gap-3 self-start font-display text-lg font-medium text-ink"
+          href="#fluctus"
+        >
+          <img
+            src="/projects/fluctus.svg"
+            alt=""
+            width="32"
+            height="32"
+            class="project-icon h-8 w-8 shrink-0 rounded-[8px]"
+          />
+          <span class="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-fluctus/80">
+            Fluctus
+          </span>
         </a>
-        <p class="m-0 text-sm leading-relaxed text-ink-soft">
+        <p class="m-0 max-w-md text-sm leading-relaxed text-ink-soft">
           A dock, a battery widget, and glass effects for the <TermLink term="plasma">KDE Plasma</TermLink> desktop on <TermLink term="linux">Linux</TermLink>.
         </p>
-        <span class="mt-auto pt-2 text-xs text-ink-muted">In active development</span>
-      </li>
-
-      <li class="flex flex-col gap-1.5 py-5 sm:pl-6 sm:pr-0">
-        <a class="font-display text-lg font-medium text-ink underline decoration-transparent underline-offset-4 transition-colors hover:decoration-line-strong" href="#condite">
-          Condite
-        </a>
-        <p class="m-0 text-sm leading-relaxed text-ink-soft">
-          Share files from storage you own, with links you can switch off later.
-        </p>
-        <span class="mt-auto pt-2 text-xs text-ink-muted">Archived for now</span>
+        <span class="mt-auto pt-2 text-xs text-fluctus/85">In active development</span>
       </li>
     </ul>
   </section>
@@ -87,31 +102,40 @@ import { COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sect
     id="colecto"
     tabindex="-1"
     aria-labelledby="colecto-heading"
-    class="py-16 focus:outline-none lg:py-24"
+    class="project-section project-section-colecto py-16 focus:outline-none lg:py-24"
   >
     <header class="flex flex-wrap items-end justify-between gap-6">
-      <div class="max-w-2xl">
-        <h2
-          id="colecto-heading"
-          class="m-0 text-[clamp(2rem,3.8vw,2.9rem)] leading-[1.08] font-medium tracking-[-0.025em] text-ink"
-        >
-          Colecto
-        </h2>
-        <p class="mt-3 text-base text-ink-soft sm:text-lg">
-          A calm email app you can run entirely from the keyboard. Use it on its own, or with your own sync server.
-        </p>
+      <div class="flex max-w-2xl items-start gap-4 sm:gap-5">
+        <img
+          src="/projects/colecto.svg"
+          alt="Colecto app icon"
+          width="56"
+          height="56"
+          class="project-icon mt-0.5 h-12 w-12 shrink-0 rounded-[12px] sm:h-14 sm:w-14 sm:rounded-[14px]"
+        />
+        <div>
+          <h2
+            id="colecto-heading"
+            class="m-0 text-[clamp(2rem,3.8vw,2.9rem)] leading-[1.08] font-medium tracking-[-0.025em] text-ink"
+          >
+            Colecto
+          </h2>
+          <p class="mt-3 text-base text-ink-soft sm:text-lg">
+            A calm email app you can run entirely from the keyboard. Use it on its own, or with your own sync server.
+          </p>
+        </div>
       </div>
 
       <p class="m-0 flex flex-wrap gap-2.5">
         <a
-          class="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-semibold text-canvas transition-colors hover:bg-[oklab(0.9074_-0.0075_-0.0165)]"
+          class="inline-flex min-h-11 items-center rounded-full bg-colecto px-5 text-sm font-semibold text-colecto-ink transition-colors hover:bg-colecto-hover active:translate-y-px"
           href="https://github.com/kogical/colecto/releases/latest"
           rel="noopener noreferrer"
         >
           Download
         </a>
         <a
-          class="inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink transition-colors hover:border-ink-muted"
+          class="inline-flex min-h-11 items-center rounded-full border border-colecto-line bg-colecto-surface px-5 text-sm font-medium text-ink transition-colors hover:border-colecto/70 active:translate-y-px"
           href="https://github.com/kogical/colecto"
           rel="noopener noreferrer"
         >
@@ -124,14 +148,14 @@ import { COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sect
     <ul
       role="list"
       aria-label="Colecto highlights"
-      class="mt-10 grid list-none gap-x-8 gap-y-10 border-t border-line p-0 pt-8 sm:grid-cols-2 xl:grid-cols-4"
+      class="mt-10 grid list-none gap-x-8 gap-y-10 border-t border-colecto-line p-0 pt-8 sm:grid-cols-2 xl:grid-cols-4"
     >
       {
         COLECTO_PILLARS.map((pillar) => (
           <li class="row-span-3 grid grid-rows-subgrid gap-y-2">
             <h3 class="m-0 text-base font-semibold text-ink">{pillar.title}</h3>
             <p class="m-0 text-sm leading-relaxed text-ink-soft">{pillar.detail}</p>
-            <span class="self-end pt-3 font-mono text-xs text-ink-muted">
+            <span class="self-end pt-3 font-mono text-xs text-colecto/85">
               {pillar.meta === 'IMAP, SMTP, JMAP' ? (
                 <>
                   <TermLink term="imap" align="left">IMAP</TermLink>,{' '}
@@ -153,10 +177,10 @@ import { COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sect
       }
     </ul>
 
-    <details class="group mt-8 border-t border-line">
+    <details class="group mt-8 border-t border-colecto-line">
       <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium text-ink-soft transition-colors hover:text-ink">
         <span class="inline-flex items-center gap-2.5">
-          <svg class="h-4 w-4 shrink-0 text-ink-muted transition-colors group-hover:text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="h-4 w-4 shrink-0 text-colecto/80 transition-colors group-hover:text-colecto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 5h16v5H4z M4 14h16v5H4z M7.5 7.5h.01 M7.5 16.5h.01" />
           </svg>
           <span>Run your own Colecto server</span>
@@ -178,7 +202,7 @@ import { COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sect
           role="region"
           aria-label="Colecto Docker setup commands"
           tabindex="0"
-          class="m-0 overflow-x-auto border border-line bg-well p-4 font-mono text-xs leading-relaxed text-ink-soft"
+          class="m-0 overflow-x-auto border border-colecto-line bg-colecto-well p-4 font-mono text-xs leading-relaxed text-ink-soft"
         ><code>mkdir colecto &amp;&amp; cd colecto
 curl -fsSLO https://raw.githubusercontent.com/kogical/colecto/main/packaging/docker/compose.yaml
 echo "COLECTO_DOMAIN=mail.example.org" &gt; .env
@@ -192,24 +216,34 @@ docker compose up -d &amp;&amp; docker compose exec colecto cat /data/access-tok
     id="fluctus"
     tabindex="-1"
     aria-labelledby="fluctus-heading"
-    class="py-16 focus:outline-none lg:py-24"
+    class="project-section project-section-fluctus py-16 focus:outline-none lg:py-24"
   >
-    <header class="flex flex-wrap items-end justify-between gap-6">
-      <div class="max-w-2xl">
-        <h2
-          id="fluctus-heading"
-          class="m-0 text-[clamp(2rem,3.8vw,2.9rem)] leading-[1.08] font-medium tracking-[-0.025em] text-ink"
-        >
-          Fluctus
-        </h2>
-        <p class="mt-3 text-base text-ink-soft sm:text-lg">
-          Add-ons for the <TermLink term="plasma">KDE Plasma</TermLink> desktop on <TermLink term="linux">Linux</TermLink>: a dock, a battery widget, and glass effects behind your windows. When nothing on screen moves, they use no CPU at all.
-        </p>
+    <header data-fluctus-glass-host class="relative isolate flex flex-wrap items-end justify-between gap-6">
+      <FluctusGlassHeader client:visible={{ rootMargin: '120px' }} />
+      <div class="flex max-w-2xl items-start gap-4 sm:gap-5">
+        <img
+          src="/projects/fluctus.svg"
+          alt="Fluctus app icon"
+          width="56"
+          height="56"
+          class="project-icon mt-0.5 h-12 w-12 shrink-0 rounded-[12px] sm:h-14 sm:w-14 sm:rounded-[14px]"
+        />
+        <div>
+          <h2
+            id="fluctus-heading"
+            class="m-0 text-[clamp(2rem,3.8vw,2.9rem)] leading-[1.08] font-medium tracking-[-0.025em] text-ink"
+          >
+            Fluctus
+          </h2>
+          <p class="mt-3 text-base text-ink-soft sm:text-lg">
+            Add-ons for the <TermLink term="plasma">KDE Plasma</TermLink> desktop on <TermLink term="linux">Linux</TermLink>: a dock, a battery widget, and glass effects behind your windows. When nothing on screen moves, they use no CPU at all.
+          </p>
+        </div>
       </div>
 
       <p class="m-0">
         <a
-          class="inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink transition-colors hover:border-ink-muted"
+          class="inline-flex min-h-11 items-center rounded-full bg-fluctus px-5 text-sm font-semibold text-fluctus-ink transition-colors hover:bg-fluctus-hover active:translate-y-px"
           href="https://github.com/kogical/fluctus"
           rel="noopener noreferrer"
         >
@@ -222,20 +256,20 @@ docker compose up -d &amp;&amp; docker compose exec colecto cat /data/access-tok
     <ul
       role="list"
       aria-label="Fluctus desktop add-ons"
-      class="mt-10 list-none divide-y divide-line border-y border-line p-0"
+      class="mt-14 sm:mt-16 list-none divide-y divide-fluctus-line border-y border-fluctus-line p-0"
     >
       {
         FLUCTUS_ADDONS.map((mod) => (
           <li>
-            <article class="grid items-baseline gap-2 py-4 transition-colors hover:bg-surface/45 md:grid-cols-[13rem_minmax(0,1fr)_12rem] md:gap-8 md:px-2">
+            <article class="grid items-baseline gap-2 py-4 transition-colors hover:bg-fluctus-surface/65 md:grid-cols-[13rem_minmax(0,1fr)_12rem] md:gap-8 md:px-2">
               <header class="flex items-baseline gap-3 md:flex-col md:gap-0.5">
                 <h3 class="m-0 text-base font-semibold text-ink">{mod.name}</h3>
-                <span class="text-xs text-ink-muted">{mod.kind}</span>
+                <span class="text-xs text-fluctus/85">{mod.kind}</span>
               </header>
               <p class="m-0 text-sm leading-relaxed text-ink-soft">{mod.summary}</p>
               <footer class="flex items-center gap-4 text-xs text-ink-muted md:flex-col md:items-end md:gap-0.5 md:text-right">
                 <a
-                  class="font-mono text-ink-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink-muted"
+                  class="font-mono text-ink-soft underline decoration-fluctus-line underline-offset-4 transition-colors hover:text-ink hover:decoration-fluctus/80"
                   href={`https://github.com/kogical/fluctus/tree/main/${mod.path}`}
                   rel="noopener noreferrer"
                 >
@@ -249,11 +283,11 @@ docker compose up -d &amp;&amp; docker compose exec colecto cat /data/access-tok
       }
     </ul>
 
-    <div class="mt-2 divide-y divide-line">
+    <div class="mt-2 divide-y divide-fluctus-line">
       <details class="group">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium text-ink-soft transition-colors hover:text-ink">
           <span class="inline-flex items-center gap-2.5">
-            <svg class="h-4 w-4 shrink-0 text-ink-muted transition-colors group-hover:text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="h-4 w-4 shrink-0 text-fluctus/80 transition-colors group-hover:text-fluctus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 4 3.5 8.5 12 13 20.5 8.5 12 4Z M3.5 12.5 12 17 20.5 12.5 M3.5 16.5 12 21 20.5 16.5" />
             </svg>
             <span>Libraries and developer pieces</span>
@@ -273,20 +307,20 @@ docker compose up -d &amp;&amp; docker compose exec colecto cat /data/access-tok
           <ul
             role="list"
             aria-label="Fluctus libraries"
-            class="m-0 list-none divide-y divide-line border-t border-line p-0"
+            class="m-0 list-none divide-y divide-fluctus-line border-t border-fluctus-line p-0"
           >
             {
               FLUCTUS_LIBRARIES.map((mod) => (
                 <li>
-                  <article class="grid items-baseline gap-2 py-4 transition-colors hover:bg-surface/45 md:grid-cols-[13rem_minmax(0,1fr)_10rem] md:gap-8 md:px-2">
+                  <article class="grid items-baseline gap-2 py-4 transition-colors hover:bg-fluctus-surface/65 md:grid-cols-[13rem_minmax(0,1fr)_10rem] md:gap-8 md:px-2">
                     <header class="flex items-baseline gap-3 md:flex-col md:gap-0.5">
                       <h3 class="m-0 text-base font-semibold text-ink">{mod.name}</h3>
-                      <span class="text-xs text-ink-muted">{mod.kind}</span>
+                      <span class="text-xs text-fluctus/85">{mod.kind}</span>
                     </header>
                     <p class="m-0 text-sm leading-relaxed text-ink-soft">{mod.summary}</p>
                     <footer class="flex items-center gap-4 text-xs text-ink-muted md:flex-col md:items-end md:gap-0.5">
                       <a
-                        class="font-mono text-ink-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink-muted"
+                        class="font-mono text-ink-soft underline decoration-fluctus-line underline-offset-4 transition-colors hover:text-ink hover:decoration-fluctus/80"
                         href={`https://github.com/kogical/fluctus/tree/main/${mod.path}`}
                         rel="noopener noreferrer"
                       >
@@ -305,7 +339,7 @@ docker compose up -d &amp;&amp; docker compose exec colecto cat /data/access-tok
       <details class="group">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium text-ink-soft transition-colors hover:text-ink">
           <span class="inline-flex items-center gap-2.5">
-            <svg class="h-4 w-4 shrink-0 text-ink-muted transition-colors group-hover:text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="h-4 w-4 shrink-0 text-fluctus/80 transition-colors group-hover:text-fluctus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3.5 5.5h17v13h-17z M7.5 10l3 2.5-3 2.5 M12.5 15h4" />
             </svg>
             <span>Install it yourself</span>
@@ -326,67 +360,11 @@ docker compose up -d &amp;&amp; docker compose exec colecto cat /data/access-tok
             role="region"
             aria-label="Fluctus build and install commands"
             tabindex="0"
-            class="m-0 overflow-x-auto border border-line bg-well p-4 font-mono text-xs leading-relaxed text-ink-soft"
+            class="m-0 overflow-x-auto border border-fluctus-line bg-fluctus-well p-4 font-mono text-xs leading-relaxed text-ink-soft"
           ><code>git clone https://github.com/kogical/fluctus.git &amp;&amp; cd fluctus
 just install &amp;&amp; just glass enable</code></pre>
         </div>
       </details>
     </div>
-  </section>
-
-  <!-- Condite -->
-  <section
-    id="condite"
-    tabindex="-1"
-    aria-labelledby="condite-heading"
-    class="py-16 focus:outline-none lg:py-24"
-  >
-    <article class="grid items-start gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <header>
-        <div class="flex items-center gap-3">
-          <h2
-            id="condite-heading"
-            class="m-0 text-[clamp(1.85rem,3.4vw,2.5rem)] leading-tight font-medium tracking-[-0.025em] text-ink"
-          >
-            Condite
-          </h2>
-          <span class="rounded-full border border-line-strong px-3 py-0.5 text-xs text-ink-muted">
-            Archived
-          </span>
-        </div>
-        <p class="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
-          Share files from storage you own, with links you can take back at any time. It came with a Discord
-          upload plugin and libraries for developers. On hold until Discord finishes moving to its new client.
-        </p>
-        <p class="mt-6 mb-0">
-          <a
-            class="inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 text-sm font-medium text-ink transition-colors hover:border-ink-muted"
-            href="https://github.com/kogical/condite"
-            rel="noopener noreferrer"
-          >
-            Browse the code
-          </a>
-        </p>
-      </header>
-
-      <dl class="m-0 divide-y divide-line border-y border-line">
-        <div class="flex items-baseline justify-between gap-4 py-3 text-sm">
-          <dt class="text-ink-muted">Storage</dt>
-          <dd class="m-0 text-ink">Your own <TermLink term="s3" align="right">S3-compatible</TermLink> storage</dd>
-        </div>
-        <div class="flex items-baseline justify-between gap-4 py-3 text-sm">
-          <dt class="text-ink-muted">Server</dt>
-          <dd class="m-0 text-ink">Written in <TermLink term="rust" align="right">Rust</TermLink></dd>
-        </div>
-        <div class="flex items-baseline justify-between gap-4 py-3 text-sm">
-          <dt class="text-ink-muted">For developers</dt>
-          <dd class="m-0 text-ink"><TermLink term="rust">Rust</TermLink>, <TermLink term="node">Node</TermLink>, and browser libraries</dd>
-        </div>
-        <div class="flex items-baseline justify-between gap-4 py-3 text-sm">
-          <dt class="text-ink-muted">Ways to use it</dt>
-          <dd class="m-0 text-ink">Web dashboard and Discord plugin</dd>
-        </div>
-      </dl>
-    </article>
   </section>
 </BaseLayout>

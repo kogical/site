@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const sourceSvg = path.join(rootDir, 'public', 'brand', 'logo.svg');
+const sourceSvg = path.join(rootDir, 'public', 'brand', 'kogical-mark-on-dark.svg');
 const outDir = path.join(rootDir, 'public', 'brand', 'generated');
 
 const pngSizes = [64, 192, 512];

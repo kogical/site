@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "brand:export": "bun scripts/export-logo.mjs"
+    "brand:export": "bun scripts/export-logo.mjs",
+    "glass:sync": "bun scripts/sync-liquidglass-shaders.mjs"
   },
   "dependencies": {
     "@astrojs/solid-js": "^8.0.0",
