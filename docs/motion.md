@@ -42,10 +42,11 @@ opacity-only `.page-arrive-fade` instead.
 
 ## Desktop cog dial
 
-The gear angle follows the real, continuous scroll position through a critically damped spring
-(`src/lib/spring.ts`, stiffness 120, damping 22). No detent bias, no lock-in CSS transition, no
-overshoot. It eases to where the page is and stops; it never snaps to a section on its own. The
-index pin shifts from cobalt to teal continuously as it nears a section.
+The desktop dial is a stylized, fluid-lobed 20-tooth main gear meshing with a 10-tooth pinion (`CogDial.tsx`). Both gears use continuous quadratic Bezier profiles (echoing the 20-tooth hero cog) with soft radial tonal depth and a quiet inner contour ring—graphic and non-realistic, with no spokes, bolts, or crosshairs.
+
+- **Scroll math**: Raw scroll progress passes through a strictly monotonic periodic warp (`warpScrollProgress`, `TOOTH_BIAS = 0.32`, `SECTION_BIAS = 0.12`) before feeding a non-overshooting critically damped spring (`src/lib/spring.ts`, stiffness 140, damping 24.5, `noOvershoot: true`). Because the warp's derivative stays strictly positive (`>= 0.56`) everywhere and the contact angle (`-108°`) is an exact pitch-angle multiple, normal scrolling subtly favors landing on clean tooth-pair alignment while never reversing direction or overshooting.
+- **Dragging**: Dragging the cog scrubs both the gear train and the page scroll 1:1 with `rubberBand()` resistance at the top/bottom ends—no offset cap and no mid-drag snap. Releasing carries capped momentum cleanly onto the nearest tooth-pair alignment without overshooting or reversing against the flick.
+- **Detent pills & index pin**: Section pill lift, border, dot scale, and the index pin's halo/core color (cobalt in motion, teal when seated) all respond continuously to spring proximity instead of flipping on/off.
 
 ## Hero gear clock
 
@@ -65,7 +66,7 @@ is `x / pitchRadius`, so the teeth stay meshed at every position.
 - On release, the fling velocity is projected to pick a section, and the spring keeps that momentum.
 - After a tap or drag, the pinion holds its chosen section while the page scrolls there, so it does not
   retrace the intermediate sections.
-- The pinion is deliberately simple: 10 chunky teeth, a hub, and the rim index pin. No scale ticks under the labels. Fine teeth, dashed rings, and crosshairs read as noise at phone size.
+- The pinion and wave-rack use the same smooth Bezier lobe profile as the desktop dial: 10 chunky rounded teeth, a minimalist hub, and the rim index pin. No scale ticks under the labels. Fine teeth, dashed rings, and crosshairs read as noise at phone size.
 - Label brightness and the rim index pin color depend on how far the pinion is from a detent. They are
   continuous, not on/off.
 
@@ -74,5 +75,3 @@ is `x / pitchRadius`, so the teeth stay meshed at every position.
 Use native `<details>`/`<summary>`. The open/close animation is pure CSS in `global.css`
 (`::details-content` with `interpolate-size: allow-keywords`), so no JS and no custom accordion.
 Browsers without support simply open instantly.
-
-The desktop dial is kept just as plain: each gear is a body and a hub, and the only colored detail is the index pin on the main gear. No dashed rings, spokes, or crosshairs.

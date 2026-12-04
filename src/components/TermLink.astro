@@ -1,0 +1,107 @@
+---
+import { GLOSSARY, type GlossaryKey } from '../data/glossary';
+
+interface Props {
+  term: GlossaryKey;
+  align?: 'center' | 'left' | 'right';
+}
+
+const { term, align = 'center' } = Astro.props;
+const entry = GLOSSARY[term];
+---
+
+<span class="term-wrap relative inline" data-term-wrap>
+  <a
+    href={entry.href}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="term-link"
+    data-term-trigger
+  ><slot>{entry.title}</slot></a><span
+    role="tooltip"
+    class:list={[
+      'term-card',
+      align === 'left' && 'term-card-left',
+      align === 'right' && 'term-card-right',
+    ]}
+    data-term-card
+  >
+    <span class="block font-display text-[13px] font-medium tracking-[-0.01em] text-ink">{entry.title}</span>
+    <span class="mt-1 block font-sans text-xs leading-relaxed font-normal text-ink-soft">{entry.summary}</span>
+    <a
+      href={entry.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="mt-2 flex items-center justify-between border-t border-line pt-1.5 font-sans text-[11px] font-normal text-ink-muted transition-colors hover:text-ink"
+    >
+      <span class="inline-flex items-center gap-1.5">
+        {
+          entry.source === 'Wikipedia' && (
+            <svg
+              class="h-3.5 w-3.5 shrink-0 opacity-85"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M12.09 13.119c-.936 1.932-2.217 4.548-2.853 5.728-.616 1.074-1.127.931-1.532.029-1.406-3.321-4.293-9.144-5.651-12.409-.251-.601-.441-.987-.619-1.139-.181-.15-.554-.24-1.122-.271C.103 5.033 0 4.982 0 4.898v-.455l.052-.045c.924-.005 5.401 0 5.401 0l.051.045v.434c0 .119-.075.176-.225.176l-.564.031c-.485.029-.727.164-.727.436 0 .135.053.33.166.601 1.082 2.646 4.818 10.521 4.818 10.521l.136.046 2.411-4.81-.482-1.067-1.658-3.264s-.318-.654-.428-.872c-.728-1.443-.712-1.518-1.447-1.617-.207-.023-.313-.05-.313-.149v-.468l.06-.045h4.292l.113.037v.451c0 .105-.076.15-.227.15l-.308.047c-.792.061-.661.381-.136 1.422l1.582 3.252 1.758-3.504c.293-.64.233-.801.111-.947-.07-.084-.305-.22-.812-.24l-.201-.021c-.052 0-.098-.015-.145-.051-.045-.031-.067-.076-.067-.129v-.427l.061-.045c1.247-.008 4.043 0 4.043 0l.059.045v.436c0 .121-.059.178-.193.178-.646.03-.782.095-1.023.439-.12.186-.375.589-.646 1.039l-2.301 4.273 2.712 5.424.138-.046 4.231-9.669c.15-.375.225-.676.225-.902 0-.299-.271-.477-.813-.535l-.494-.046c-.135 0-.194-.061-.194-.181v-.434l.06-.045h4.568l.061.045v.434c0 .105-.09.166-.27.181-.676.046-1.083.181-1.219.406-.166.241-.421.706-.767 1.396-1.442 3.095-4.387 9.48-5.455 11.797-.496 1.038-.977 1.053-1.563-.044-.631-1.202-1.894-3.799-2.825-5.736z" />
+            </svg>
+          )
+        }
+        <span>Learn more on {entry.source}</span>
+      </span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </span>
+</span>
+
+<script>
+  const isTouchLike = () => window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+  const closeAll = (except?: Element | null) => {
+    document.querySelectorAll<HTMLElement>('[data-term-wrap][data-open]').forEach((el) => {
+      if (el !== except) {
+        el.removeAttribute('data-open');
+        const card = el.querySelector<HTMLElement>('[data-term-card]');
+        if (card) card.style.removeProperty('--term-shift');
+      }
+    });
+  };
+
+  const clampCard = (wrap: Element) => {
+    const card = wrap.querySelector<HTMLElement>('[data-term-card]');
+    if (!card) return;
+    card.style.setProperty('--term-shift', '0px');
+    const rect = card.getBoundingClientRect();
+    const pad = 16;
+    if (rect.left < pad) {
+      card.style.setProperty('--term-shift', `${Math.ceil(pad - rect.left)}px`);
+    } else if (rect.right > window.innerWidth - pad) {
+      card.style.setProperty('--term-shift', `${Math.floor(window.innerWidth - pad - rect.right)}px`);
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as Element | null;
+    const trigger = target?.closest('[data-term-trigger]');
+    if (trigger && isTouchLike()) {
+      e.preventDefault();
+      const wrap = trigger.closest('[data-term-wrap]');
+      if (!wrap) return;
+      const wasOpen = wrap.hasAttribute('data-open');
+      closeAll(wasOpen ? null : wrap);
+      if (!wasOpen) {
+        wrap.setAttribute('data-open', '');
+        requestAnimationFrame(() => clampCard(wrap));
+      }
+      return;
+    }
+
+    if (!target?.closest('[data-term-wrap]')) {
+      closeAll();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAll();
+  });
+</script>

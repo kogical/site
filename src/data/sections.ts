@@ -42,13 +42,13 @@ export const COLECTO_PILLARS: ColectoPillar[] = [
 
 export interface FluctusModule {
   name: string;
-  kind: 'Panel widget' | 'Desktop effect' | 'For app developers' | 'Rust library';
+  kind: 'Panel widget' | 'Desktop effect' | 'For app developers' | 'QML module' | 'Rust library';
   summary: string;
   path: string;
   license: string;
 }
 
-export const FLUCTUS_MODULES: FluctusModule[] = [
+export const FLUCTUS_ADDONS: FluctusModule[] = [
   {
     name: 'Fluctus Dock',
     kind: 'Panel widget',
@@ -68,33 +68,36 @@ export const FLUCTUS_MODULES: FluctusModule[] = [
     kind: 'Desktop effect',
     summary: 'See-through glass that bends and splits light behind windows like a real glass lens.',
     path: 'glass/',
-    license: 'GPL-3.0+',
+    license: 'GPL-3.0+ stub, Apache-2.0 core',
   },
+];
+
+export const FLUCTUS_LIBRARIES: FluctusModule[] = [
   {
     name: 'Glass client',
     kind: 'For app developers',
-    summary: 'Lets any app or widget ask the desktop to draw glass behind it.',
+    summary: 'Negotiates with Fluctus Glass so an app or widget can mark which areas behind it should get glass.',
     path: 'libs/glassclient/',
     license: 'Apache-2.0',
   },
   {
     name: 'Kogical.LiquidGlass',
-    kind: 'For app developers',
-    summary: 'The same glass look for apps that draw everything themselves.',
+    kind: 'QML module',
+    summary: 'QML components for adding the glass effect directly inside Qt and Plasma interfaces.',
     path: 'libs/liquidglass/',
     license: 'Apache-2.0',
   },
   {
     name: 'liquidglass',
     kind: 'Rust library',
-    summary: 'The engine that works out how light passes through the glass.',
+    summary: 'Does the actual glass-bending and light refraction math behind the effect.',
     path: 'crates/liquidglass/',
     license: 'Apache-2.0',
   },
   {
     name: 'scintilla',
     kind: 'Rust library',
-    summary: 'Finds every battery your computer can see, including Bluetooth devices and backup power units.',
+    summary: 'Powers Fluctus Battery by reading every battery on your computer, including Bluetooth devices and backup power units.',
     path: 'crates/scintilla/',
     license: 'Apache-2.0 / MIT',
   },

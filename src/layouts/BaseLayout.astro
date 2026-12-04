@@ -15,25 +15,25 @@ const {
 
 const year = new Date().getFullYear();
 
-// Footer icons: hand-drawn 24px line glyphs (GitHub mark is filled), all in currentColor
+// Footer icons: crisp rounded 24px line glyphs (GitHub mark is filled), all in currentColor
 const FOOTER_LINKS = [
   {
     label: 'Colecto',
     href: 'https://github.com/kogical/colecto',
-    // envelope
-    icon: 'M3.5 6.5h17v11h-17z M3.5 7l8.5 6.5L20.5 7',
+    // rounded envelope with curved flap
+    icon: 'M5.5 5.5h13A2.5 2.5 0 0 1 21 8v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16V8a2.5 2.5 0 0 1 2.5-2.5Z M4.2 7.4l6.5 4.8a2.2 2.2 0 0 0 2.6 0l6.5-4.8',
   },
   {
     label: 'Fluctus',
     href: 'https://github.com/kogical/fluctus',
-    // screen with a dock row
-    icon: 'M3.5 4.5h17v15h-17z M7 16.5h2 M11 16.5h2 M15 16.5h2 M5.5 14h13',
+    // rounded desktop frame with floating pill dock and subtle glass sheen
+    icon: 'M5.5 4.5h13A2.5 2.5 0 0 1 21 7v10a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V7a2.5 2.5 0 0 1 2.5-2.5Z M7.5 16h9 M7.5 10.5l3-3 M11.5 11l3.5-3.5',
   },
   {
     label: 'Condite',
     href: 'https://github.com/kogical/condite',
-    // archive box
-    icon: 'M3.5 5h17v4h-17z M5 9v10h14V9 M10 13h4',
+    // rounded archive box with lid and handle slot
+    icon: 'M4.5 4.5h15A1.5 1.5 0 0 1 21 6v1.5A1.5 1.5 0 0 1 19.5 9h-15A1.5 1.5 0 0 1 3 7.5V6a1.5 1.5 0 0 1 1.5-1.5Z M5 9v8.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V9 M9.5 13h5',
   },
   {
     label: 'GitHub',
@@ -70,10 +70,11 @@ const FOOTER_LINKS = [
       Skip to main content
     </a>
 
-    <header class="relative z-30">
-      <div class="flex h-20 items-center justify-between px-5 sm:px-6">
+    <header class="pointer-events-none sticky top-0 z-30">
+      <div class="header-veil pointer-events-none absolute inset-x-0 top-0 -z-10 h-40" aria-hidden="true"></div>
+      <div class="flex h-16 items-center justify-between px-5 sm:px-6">
         <a
-          class="group inline-flex min-h-11 items-center opacity-95 transition-opacity hover:opacity-100"
+          class="pointer-events-auto group inline-flex min-h-11 items-center opacity-95 transition-opacity hover:opacity-100"
           href="#overview"
           aria-label="Kogical home"
         >
@@ -88,7 +89,7 @@ const FOOTER_LINKS = [
         </a>
 
         <a
-          class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line/80 bg-surface/60 text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
+          class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-line/80 bg-surface/60 text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
           href="https://github.com/kogical"
           rel="noopener noreferrer"
           aria-label="Kogical on GitHub"
@@ -117,7 +118,7 @@ const FOOTER_LINKS = [
     <footer class="border-t border-line bg-well/90">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-5 px-5 py-8 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] text-sm text-ink-muted sm:px-8 lg:pl-12 lg:pr-52 lg:pb-8">
         <p class="m-0">
-          <small class="text-sm">&copy; {year} Kogical. Open source, made by hand, one gap at a time.</small>
+          <small class="text-sm">&copy; {year} Kogical.</small>
         </p>
         <ul role="list" class="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
           {
@@ -133,7 +134,7 @@ const FOOTER_LINKS = [
                     viewBox="0 0 24 24"
                     fill={link.filled ? 'currentColor' : 'none'}
                     stroke={link.filled ? 'none' : 'currentColor'}
-                    stroke-width="1.6"
+                    stroke-width="1.5"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     aria-hidden="true"

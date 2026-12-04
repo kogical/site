@@ -4,6 +4,11 @@
 - **`docs/`**: Place technical deep dives, implementation details, system/subsystem-specific guidance, and learned mistakes under `docs/`.
 - **User-facing files (e.g., `README.md`)**: Keep them warm, approachable, and easy to skim. High-level stack/framework notes are fine, but avoid dense technical details or deep dives into how specific routes or internals are implemented—put those in `docs/` instead.
 
+## Tools & Environment
+
+- Do not hold back from suggesting good ideas just because a tool is not currently installed.
+- Never install tools on the host machine yourself without explicit direction from the user.
+
 ## Development
 
 When starting the dev server, use background mode:
