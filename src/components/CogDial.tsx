@@ -69,50 +69,12 @@ const CY2 = CY1 + CENTER_DIST * Math.sin(CONTACT_ANGLE_RAD); // ~81.31
 const MAIN_GEAR_PATH = buildFluidGearPath(Z_MAIN, MODULE);
 const PINION_GEAR_PATH = buildFluidGearPath(Z_PINION, MODULE);
 
-// Mobile rack-and-pinion: a smooth-lobed pinion rolls (without slipping) along a curved wave rack.
-const M_PINION_Z = 10;
-const M_MODULE = 2.4;
-const M_R = (M_MODULE * M_PINION_Z) / 2; // pitch radius, 12px
-const M_PITCH = Math.PI * M_MODULE; // circular pitch along the rack
-const MOBILE_PINION_PATH = buildFluidGearPath(M_PINION_Z, M_MODULE);
-const M_TRACK_H = 34;
-const PINION_CY = 15;
-const RACK_PITCH_Y = PINION_CY + M_R; // rack pitch line tangent to the pinion pitch circle
-
-function buildFluidRackPath(width: number): string {
-  const add = 0.56 * M_MODULE;
-  const ded = 0.72 * M_MODULE;
-  const tipY = RACK_PITCH_Y - add;
-  const rootY = RACK_PITCH_Y + ded;
-  const midY = RACK_PITCH_Y;
-
-  const startX = -M_PITCH;
-  const parts = [`M ${(startX - M_PITCH * 0.5).toFixed(2)} ${rootY.toFixed(2)}`];
-
-  for (let x = startX; x <= width + M_PITCH; x += M_PITCH) {
-    const xRootL = x - M_PITCH * 0.27;
-    const xMidL = x - M_PITCH * 0.2;
-    const xTipL = x - M_PITCH * 0.13;
-    const xTipR = x + M_PITCH * 0.13;
-    const xMidR = x + M_PITCH * 0.2;
-    const xRootR = x + M_PITCH * 0.27;
-    const xValleyEnd = x + M_PITCH * 0.5;
-
-    parts.push(
-      `Q ${xRootL.toFixed(2)} ${rootY.toFixed(2)} ${xMidL.toFixed(2)} ${midY.toFixed(2)}`,
-      `Q ${xTipL.toFixed(2)} ${tipY.toFixed(2)} ${x.toFixed(2)} ${tipY.toFixed(2)}`,
-      `Q ${xTipR.toFixed(2)} ${tipY.toFixed(2)} ${xMidR.toFixed(2)} ${midY.toFixed(2)}`,
-      `Q ${xRootR.toFixed(2)} ${rootY.toFixed(2)} ${xValleyEnd.toFixed(2)} ${rootY.toFixed(2)}`,
-    );
-  }
-
-  parts.push(
-    `L ${(width + M_PITCH * 1.5).toFixed(2)} ${M_TRACK_H}`,
-    `L ${(startX - M_PITCH * 0.5).toFixed(2)} ${M_TRACK_H}`,
-    'Z',
-  );
-  return parts.join(' ');
-}
+// Mobile header breadcrumb: a small smooth-lobed gear beside the current section name.
+// Same lobe profile as the desktop gears, sized for the top bar.
+const CRUMB_TEETH = 8;
+const CRUMB_GEAR_PATH = buildFluidGearPath(CRUMB_TEETH, 1.6);
+// Four teeth of turn per section: enough to read as a gear turning, slow enough to stay ambient
+const CRUMB_DEG_PER_SECTION = (360 / CRUMB_TEETH) * 4;
 
 /**
  * 3 detent pills fanned symmetrically along the left arc of the main gear centered at (220, 204).
@@ -156,15 +118,13 @@ export default function CogDial(props: CogDialProps) {
   const deskTravel = () => Math.min(1, Math.abs(deskSpring.value() - Math.round(deskSpring.value())) * 2);
   const [isDragging, setIsDragging] = createSignal(false);
 
-  // Mobile rack-and-pinion state
-  const [trackWidth, setTrackWidth] = createSignal(0);
-  let mobileDragActive = false;
-  const mobileSpring = createSpring(0, { stiffness: 190, damping: 28, noOvershoot: true });
-  const mobilePos = mobileSpring.value;
+  // Mobile header breadcrumb menu
+  const [crumbOpen, setCrumbOpen] = createSignal(false);
+  let crumbRef: HTMLDivElement | undefined;
+  let crumbBtnRef: HTMLButtonElement | undefined;
 
   let lenis: Lenis | undefined;
   let wheelBtnRef: HTMLButtonElement | undefined;
-  let mobileDockRef: HTMLDivElement | undefined;
   let wheelLockUntil = 0;
 
   // Desktop continuous drag state
@@ -179,31 +139,13 @@ export default function CogDial(props: CogDialProps) {
   let deskHoldTarget: number | null = null;
   let deskHoldUntil = 0;
 
-  // Mobile continuous drag state
-  let mobileTrackRef: HTMLUListElement | undefined;
-  let mobilePointerId = -1;
-  let mobileStartX = 0;
-  let mobileStartPos = 0;
-  let mobileMoved = false;
-  let suppressNextClick = false;
-  let lastMoveX = 0;
-  let lastMoveT = 0;
-  let mobileVelocity = 0; // progress units per second
-  // While a tap/drag-initiated scroll is in flight, the pinion holds its chosen section
-  // instead of retracing the scroll back through intermediate positions.
-  let holdIndex: number | null = null;
-  let holdUntil = 0;
-
   // Exact gear-meshing kinematic equation:
   // theta2 = 3 * phi + (180 - 180/z2) - (z1/z2) * theta1
   const pinionAngle = () =>
     3 * CONTACT_ANGLE_DEG + (180 - 180 / Z_PINION) - (Z_MAIN / Z_PINION) * displayAngle();
 
-  const itemWidth = () => trackWidth() / Math.max(1, props.sections.length);
-  const pinionX = () => (mobilePos() + 0.5) * itemWidth();
-  const pinionAngle_m = () => (pinionX() / M_R) * (180 / Math.PI);
-  // 0 when resting exactly on a section, 1 halfway between: drives color/emphasis continuously
-  const mobileTravel = () => Math.min(1, Math.abs(mobilePos() - Math.round(mobilePos())) * 2);
+  // Breadcrumb gear shares the desktop spring, so it eases and detents the same way
+  const crumbAngle = () => deskSpring.value() * CRUMB_DEG_PER_SECTION;
 
   function getAnchors(): number[] {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -249,9 +191,7 @@ export default function CogDial(props: CogDialProps) {
     const targetSection = list[clamped];
     const now = performance.now();
 
-    holdIndex = clamped;
-    holdUntil = now + 1100;
-    mobileSpring.setTarget(clamped);
+    setCrumbOpen(false);
 
     deskHoldTarget = clamped;
     deskHoldUntil = now + 950;
@@ -263,6 +203,9 @@ export default function CogDial(props: CogDialProps) {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (lenis && !reduced) {
         lenis.scrollTo(clamped === 0 ? 0 : el, { offset: clamped === 0 ? 0 : -84, duration: 0.72 });
+      } else if (clamped === 0) {
+        // scroll-padding would otherwise stop the top section short of y = 0
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
       } else {
         el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       }
@@ -439,75 +382,10 @@ export default function CogDial(props: CogDialProps) {
     }
   }
 
-  // Mobile rack-and-pinion handlers. Pointer capture is taken only once the finger
-  // actually travels, so a plain tap still lands on the label link underneath.
-  function onMobilePointerDown(e: PointerEvent) {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (mobilePointerId !== -1) return;
-    mobilePointerId = e.pointerId;
-    mobileStartX = e.clientX;
-    mobileStartPos = mobileSpring.get();
-    mobileMoved = false;
-    lastMoveX = e.clientX;
-    lastMoveT = e.timeStamp;
-    mobileVelocity = 0;
-  }
-
-  function onMobilePointerMove(e: PointerEvent) {
-    if (e.pointerId !== mobilePointerId) return;
-    const dx = e.clientX - mobileStartX;
-    if (!mobileMoved) {
-      if (Math.abs(dx) < 8) return;
-      mobileMoved = true;
-      mobileDragActive = true;
-      try {
-        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-      } catch {
-        // Pointer already gone (e.g. cancelled by the browser); dragging still works uncaptured
-      }
-      // Pick up from wherever the pinion visually is, including mid-flight
-      mobileStartPos = mobileSpring.get();
-      mobileStartX = e.clientX;
-      holdIndex = null;
-    }
-
-    const w = itemWidth() || 1;
-    const max = props.sections.length - 1;
-    const raw = mobileStartPos + (e.clientX - mobileStartX) / w;
-    const clamped = raw < 0 ? -rubberBand(-raw) : raw > max ? max + rubberBand(raw - max) : raw;
-    mobileSpring.jump(clamped);
-
-    const dt = Math.max(1, e.timeStamp - lastMoveT);
-    const instant = ((e.clientX - lastMoveX) / w / dt) * 1000;
-    mobileVelocity = mobileVelocity * 0.6 + instant * 0.4;
-    lastMoveX = e.clientX;
-    lastMoveT = e.timeStamp;
-  }
-
-  function onMobilePointerUp(e: PointerEvent) {
-    if (e.pointerId !== mobilePointerId) return;
-    mobilePointerId = -1;
-    const el = e.currentTarget as HTMLElement;
-    if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
-    if (!mobileMoved) return;
-
-    suppressNextClick = true;
-    mobileDragActive = false;
-    // Stale velocity (finger paused before lifting) should not fling
-    const v = e.timeStamp - lastMoveT > 80 ? 0 : mobileVelocity;
-    const projected = mobileSpring.get() + v * 0.16;
-    const max = props.sections.length - 1;
-    const target = Math.max(0, Math.min(max, Math.round(projected)));
-    jumpToIndex(target, false);
-    mobileSpring.setVelocity(v * 0.6);
-  }
-
-  function onMobileClickCapture(e: MouseEvent) {
-    if (suppressNextClick) {
-      suppressNextClick = false;
-      e.preventDefault();
-      e.stopPropagation();
-    }
+  function closeCrumb(returnFocus: boolean) {
+    if (!crumbOpen()) return;
+    setCrumbOpen(false);
+    if (returnFocus) crumbBtnRef?.focus();
   }
 
   onSettled(() => {
@@ -582,12 +460,6 @@ export default function CogDial(props: CogDialProps) {
         }
       }
 
-      if (holdIndex !== null && (now > holdUntil || Math.abs(progress - holdIndex) < 0.02)) {
-        holdIndex = null;
-      }
-      if (holdIndex === null && !mobileDragActive) {
-        mobileSpring.setTarget(progress);
-      }
       return warped;
     };
 
@@ -599,18 +471,22 @@ export default function CogDial(props: CogDialProps) {
 
     const initialProgress = computeScrollProgress(false);
     deskSpring.jump(initialProgress);
-    mobileSpring.jump(initialProgress);
 
-    const ro = new ResizeObserver(() => {
-      if (mobileTrackRef) setTrackWidth(mobileTrackRef.clientWidth);
-    });
-    if (mobileTrackRef) ro.observe(mobileTrackRef);
+    // Breadcrumb menu: light-dismiss on outside press, Escape returns focus to the button
+    const onDocPointerDown = (e: PointerEvent) => {
+      if (crumbOpen() && crumbRef && !crumbRef.contains(e.target as Node)) closeCrumb(false);
+    };
+    const onDocKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && crumbOpen()) closeCrumb(true);
+    };
+    const desktopMq = window.matchMedia('(min-width: 64rem)');
+    const onBreakpoint = () => closeCrumb(false);
+    document.addEventListener('pointerdown', onDocPointerDown);
+    document.addEventListener('keydown', onDocKeyDown);
+    desktopMq.addEventListener('change', onBreakpoint);
 
     const wheelBtn = wheelBtnRef;
     wheelBtn?.addEventListener('wheel', onWheel, { passive: false });
-
-    const mobileDock = mobileDockRef;
-    mobileDock?.addEventListener('click', onMobileClickCapture, { capture: true });
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
@@ -623,10 +499,10 @@ export default function CogDial(props: CogDialProps) {
       lenis?.destroy();
       lenis = undefined;
       deskSpring.stop();
-      ro.disconnect();
-      mobileSpring.stop();
+      document.removeEventListener('pointerdown', onDocPointerDown);
+      document.removeEventListener('keydown', onDocKeyDown);
+      desktopMq.removeEventListener('change', onBreakpoint);
       wheelBtn?.removeEventListener('wheel', onWheel);
-      mobileDock?.removeEventListener('click', onMobileClickCapture, { capture: true });
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
@@ -669,7 +545,8 @@ export default function CogDial(props: CogDialProps) {
   };
 
   return (
-    <nav aria-label="Section dial" class="pointer-events-none fixed z-40">
+    <>
+    <nav aria-label="Section dial" class="pointer-events-none fixed z-40 hidden lg:block">
       {/* Desktop: middle-right stylized fluid gear train (20T main + 10T counter-rotating pinion) */}
       <div class="pointer-events-none fixed top-1/2 right-0 hidden h-[340px] w-[220px] -translate-y-1/2 lg:block">
         {/* Crisp white hairline connecting the active pill's status dot to the gear's index pin */}
@@ -872,91 +749,88 @@ export default function CogDial(props: CogDialProps) {
         </button>
       </div>
 
-      {/* Mobile: bottom dock. A smooth-lobed pinion rolls along the wave rack under the labels.
-          Drag it or tap a label. */}
-      <div
-        ref={mobileDockRef}
-        onPointerDown={onMobilePointerDown}
-        onPointerMove={onMobilePointerMove}
-        onPointerUp={onMobilePointerUp}
-        onPointerCancel={onMobilePointerUp}
-        class="page-arrive-fade pointer-events-auto fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 w-[min(calc(100vw-2rem),380px)] -translate-x-1/2 touch-pan-y overflow-hidden rounded-[18px] border border-line-strong/60 bg-[oklab(0.1326_-0.0028_-0.0057/0.94)] px-3 pt-1 shadow-[inset_0_1px_0_oklab(0.959_-0.003_-0.0051/0.045),0_18px_40px_-18px_oklab(0_0_0/0.95)] backdrop-blur-md select-none lg:hidden"
+    </nav>
+
+    {/* Mobile: header breadcrumb ("Kogical / ⚙ Colecto"). Lives in the header's flow, next to
+        the logo. The gear turns with scroll; tapping opens a short section menu. */}
+    <nav
+      ref={crumbRef}
+      aria-label="Sections"
+      class="crumb pointer-events-auto relative flex min-w-0 items-center lg:hidden"
+    >
+      <span aria-hidden="true" class="crumb-sep mr-1.5 ml-2.5 h-4 w-px shrink-0" />
+      <button
+        ref={crumbBtnRef}
+        type="button"
+        aria-expanded={crumbOpen() ? 'true' : 'false'}
+        aria-controls="crumb-menu"
+        aria-label={`Current section: ${activeSection()?.label ?? ''}. Show sections`}
+        onClick={() => setCrumbOpen((v) => !v)}
+        class="crumb-btn flex h-11 min-w-0 items-center gap-2 rounded-full pr-2.5 pl-2 text-[14px] font-medium text-ink"
       >
-        <ul ref={mobileTrackRef} class="relative m-0 flex w-full list-none p-0">
-          <For each={props.sections}>
-            {(section, idx) => {
-              const isActive = () => idx() === activeIndex();
-              // Brightness and lift follow the pinion's distance instead of flipping on/off
-              const nearness = () => Math.max(0, 1 - Math.abs(mobilePos() - idx()));
-              return (
-                <li class="flex-1">
-                  <a
-                    href={`#${section.id}`}
-                    aria-current={isActive() ? 'location' : undefined}
-                    draggable={false}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      jumpToIndex(idx(), true);
-                    }}
-                    class="flex min-h-11 items-center justify-center font-display text-[13.5px] tracking-[-0.01em] whitespace-nowrap"
-                    style={{
-                      color: `color-mix(in oklab, var(--color-ink) ${(nearness() * 100).toFixed(1)}%, var(--color-ink-muted))`,
-                      transform: `translateY(${(-nearness() * 1.5).toFixed(2)}px)`,
-                      'font-variation-settings': `'wght' ${Math.round(400 + nearness() * 120)}`,
-                    }}
-                  >
-                    {section.label}
-                  </a>
-                </li>
-              );
-            }}
-          </For>
-        </ul>
-
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          class="block w-full overflow-visible"
-          height={M_TRACK_H}
-          viewBox={`0 0 ${Math.max(1, trackWidth())} ${M_TRACK_H}`}
-          preserveAspectRatio="none"
-        >
-          <path
-            d={buildFluidRackPath(trackWidth())}
-            fill="oklab(0.1624 -0.0024 -0.0095)"
-            stroke="oklab(0.3926 -0.0093 -0.0291)"
-            stroke-width="1"
-          />
-
-          <g transform={`translate(${pinionX().toFixed(2)} ${PINION_CY.toFixed(2)})`}>
-            <g transform={`rotate(${pinionAngle_m().toFixed(2)})`}>
-              <path
-                d={MOBILE_PINION_PATH}
-                fill="oklab(0.1717 -0.0028 -0.0138)"
-                stroke="oklab(0.4348 -0.0132 -0.0364)"
-                stroke-width="1.1"
-              />
-              <circle
-                cx="0"
-                cy="0"
-                r="4.2"
-                fill="oklab(0.1052 -0.0022 -0.0045)"
-                stroke="oklab(0.3358 -0.0085 -0.0245)"
-                stroke-width="0.9"
-              />
-              {/* Index pin on the rim: crisp white when seated, softer cool white in motion */}
-              <circle
-                cx="0"
-                cy="-7.8"
-                r="1.6"
-                style={{
-                  fill: `color-mix(in oklab, oklab(1 0 0) ${((1 - mobileTravel()) * 100).toFixed(1)}%, oklab(0.7258 -0.0088 -0.0267))`,
-                }}
-              />
-            </g>
+        <svg aria-hidden="true" viewBox="-9 -9 18 18" class="h-[18px] w-[18px] shrink-0 overflow-visible">
+          <g style={{ transform: `rotate(${crumbAngle().toFixed(2)}deg)` }}>
+            <path
+              d={CRUMB_GEAR_PATH}
+              fill="oklab(0.2029 -0.0041 -0.0199)"
+              stroke={`color-mix(in oklab, oklab(0.959 -0.003 -0.0051) ${((1 - deskTravel() * 0.6) * 100).toFixed(1)}%, oklab(0.6 -0.012 -0.034))`}
+              stroke-width="1.1"
+              stroke-linejoin="round"
+            />
+            <circle cx="0" cy="0" r="2" fill="oklab(0.04 0.001 -0.004)" />
           </g>
         </svg>
+        {/* All labels share one grid cell, so the width never jumps; the current one fades in */}
+        <span class="grid min-w-0">
+          <For each={props.sections}>
+            {(section, idx) => (
+              <span
+                aria-hidden="true"
+                class="crumb-label col-start-1 row-start-1 truncate"
+                data-active={idx() === activeIndex() ? '' : undefined}
+                data-dir={idx() < activeIndex() ? 'up' : 'down'}
+              >
+                {section.label}
+              </span>
+            )}
+          </For>
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 12 12"
+          class="crumb-chevron h-3 w-3 shrink-0 text-ink-muted"
+          fill="none"
+        >
+          <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <div id="crumb-menu" class="crumb-menu" data-open={crumbOpen() ? '' : undefined} inert={!crumbOpen()}>
+        <ul class="m-0 list-none p-1">
+          <For each={props.sections}>
+            {(section, idx) => (
+              <li>
+                <a
+                  href={`#${section.id}`}
+                  aria-current={idx() === activeIndex() ? 'location' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    jumpToIndex(idx(), true);
+                  }}
+                  class="crumb-item flex min-h-11 items-center justify-between gap-4 rounded-[10px] px-3 text-[14px]"
+                >
+                  <span class="flex flex-col">
+                    <span class="font-medium">{section.label}</span>
+                    <span class="text-xs text-ink-muted">{section.shortTitle}</span>
+                  </span>
+                  <span aria-hidden="true" class="crumb-dot h-1.5 w-1.5 shrink-0 rounded-full" />
+                </a>
+              </li>
+            )}
+          </For>
+        </ul>
       </div>
     </nav>
+    </>
   );
 }
