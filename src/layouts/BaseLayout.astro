@@ -10,7 +10,7 @@ interface Props {
 
 const {
   title = 'Kogical | Software for the gaps',
-  description = 'Open-source software for the spots where the only options are clunky, proprietary, or missing. Makers of Colecto, an email app for every device, and Fluctus, a dock, battery widget, and glass effects for the KDE Plasma desktop.',
+  description = 'Kogical builds open-source software, including Colecto, a cross-platform email app, and Fluctus, desktop widgets and glass effects for KDE Plasma.',
 } = Astro.props;
 
 const year = new Date().getFullYear();
@@ -89,12 +89,17 @@ const FOOTER_LINKS = [
         </a>
 
         <a
-          class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-line/80 bg-surface/60 text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
+          class="gh-pill pointer-events-auto relative inline-flex h-11 cursor-pointer items-center rounded-full border border-line/80 bg-surface/60 px-[11px] text-ink-soft"
           href="https://github.com/kogical"
           rel="noopener noreferrer"
           aria-label="Kogical on GitHub"
         >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <span class="gh-pill-label" aria-hidden="true">
+            <span class="gh-pill-inner">
+              <span class="gh-pill-text">github.com/kogical</span>
+            </span>
+          </span>
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path
               fill-rule="evenodd"
               clip-rule="evenodd"

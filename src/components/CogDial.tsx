@@ -234,6 +234,15 @@ export default function CogDial(props: CogDialProps) {
     }
   }
 
+  function syncUrlHash(idx: number) {
+    const section = props.sections[idx];
+    if (!section) return;
+    const nextHash = `#${section.id}`;
+    if (window.location.hash !== nextHash) {
+      history.replaceState(null, '', nextHash);
+    }
+  }
+
   function jumpToIndex(nextIdx: number, focusTarget = false) {
     const list = props.sections;
     if (!list.length) return;
@@ -324,7 +333,11 @@ export default function CogDial(props: CogDialProps) {
           : deskRawPos;
 
     deskSpring.jump(clamped);
-    setActiveIndex(Math.max(0, Math.min(max, Math.round(clamped))));
+    const nextIdx = Math.max(0, Math.min(max, Math.round(clamped)));
+    setActiveIndex(nextIdx);
+    if (nextIdx > 0 || window.location.hash) {
+      syncUrlHash(nextIdx);
+    }
     scrollImmediateToProgress(clamped);
 
     const dt = Math.max(1, e.timeStamp - deskLastTime);
@@ -524,7 +537,7 @@ export default function CogDial(props: CogDialProps) {
 
     let rafId = 0;
 
-    const computeScrollProgress = (): number => {
+    const computeScrollProgress = (syncHash = true): number => {
       rafId = 0;
       if (!elements.length) return 0;
       const now = performance.now();
@@ -561,8 +574,12 @@ export default function CogDial(props: CogDialProps) {
           deskHoldTarget = null;
         }
         if (deskHoldTarget === null) {
-          setActiveIndex(Math.round(progress));
+          const nextIdx = Math.round(progress);
+          setActiveIndex(nextIdx);
           deskSpring.setTarget(warped);
+          if (syncHash && (nextIdx > 0 || window.location.hash)) {
+            syncUrlHash(nextIdx);
+          }
         }
       }
 
@@ -577,11 +594,11 @@ export default function CogDial(props: CogDialProps) {
 
     const onScroll = () => {
       if (!rafId) {
-        rafId = requestAnimationFrame(() => computeScrollProgress());
+        rafId = requestAnimationFrame(() => computeScrollProgress(true));
       }
     };
 
-    const initialProgress = computeScrollProgress();
+    const initialProgress = computeScrollProgress(false);
     deskSpring.jump(initialProgress);
     mobileSpring.jump(initialProgress);
 
