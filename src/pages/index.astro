@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import MathGearDiagram from '../components/MathGearDiagram';
 import FluctusGlassHeader from '../components/FluctusGlassHeader';
 import TermLink from '../components/TermLink.astro';
-import { CHARON_PILLARS, COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sections';
+import { CHARON_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } from '../data/sections';
 ---
 
 <BaseLayout>
@@ -28,10 +28,10 @@ import { CHARON_PILLARS, COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } fr
         </p>
         <p class="mt-7 flex flex-wrap gap-3">
           <a
-            class="inline-flex min-h-11 items-center gap-2 rounded-full bg-colecto px-6 text-sm font-semibold text-colecto-ink transition-colors hover:bg-colecto-hover active:translate-y-px"
-            href="#colecto"
+            class="inline-flex min-h-11 items-center gap-2 rounded-full bg-charon px-6 text-sm font-semibold text-charon-ink transition-colors hover:bg-charon-hover active:translate-y-px"
+            href="#charon"
           >
-            Get Colecto
+            Get Charon
           </a>
           <a
             class="inline-flex min-h-11 items-center gap-2 rounded-full border border-fluctus-line bg-fluctus-surface px-6 text-sm font-medium text-ink transition-colors hover:border-fluctus/70 active:translate-y-px"
@@ -49,53 +49,9 @@ import { CHARON_PILLARS, COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } fr
     <ul
       role="list"
       aria-label="Projects overview"
-      class="mt-8 grid list-none divide-y divide-line border-t border-line p-0 sm:mt-14 md:grid-cols-3 md:divide-x md:divide-y-0"
+      class="mt-8 grid list-none divide-y divide-line border-t border-line p-0 sm:mt-14 sm:grid-cols-2 sm:divide-x sm:divide-y-0"
     >
-      <li class="flex flex-col gap-2 py-5 md:pr-8 md:pl-0">
-        <a
-          class="group inline-flex items-center gap-3 self-start font-display text-lg font-medium text-ink"
-          href="#colecto"
-        >
-          <img
-            src="/projects/colecto.svg"
-            alt=""
-            width="32"
-            height="32"
-            class="project-icon h-8 w-8 shrink-0 rounded-[8px]"
-          />
-          <span class="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-colecto/80">
-            Colecto
-          </span>
-        </a>
-        <p class="m-0 max-w-md text-sm leading-relaxed text-ink-soft">
-          An email app for your phone and computer that works with most email accounts.
-        </p>
-        <span class="mt-auto pt-2 text-xs text-colecto/85">In beta, free and open source</span>
-      </li>
-
-      <li class="flex flex-col gap-2 py-5 md:px-8">
-        <a
-          class="group inline-flex items-center gap-3 self-start font-display text-lg font-medium text-ink"
-          href="#fluctus"
-        >
-          <img
-            src="/projects/fluctus.svg"
-            alt=""
-            width="32"
-            height="32"
-            class="project-icon h-8 w-8 shrink-0 rounded-[8px]"
-          />
-          <span class="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-fluctus/80">
-            Fluctus
-          </span>
-        </a>
-        <p class="m-0 max-w-md text-sm leading-relaxed text-ink-soft">
-          A dock, a battery widget, and glass effects for the <TermLink term="plasma">KDE Plasma</TermLink> desktop on <TermLink term="linux">Linux</TermLink>.
-        </p>
-        <span class="mt-auto pt-2 text-xs text-fluctus/85">In active development</span>
-      </li>
-
-      <li class="flex flex-col gap-2 py-5 md:pl-8 md:pr-0">
+      <li class="flex flex-col gap-2 py-5 sm:pr-8 sm:pl-0">
         <a
           class="group inline-flex items-center gap-3 self-start font-display text-lg font-medium text-ink"
           href="#charon"
@@ -116,49 +72,71 @@ import { CHARON_PILLARS, COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } fr
         </p>
         <span class="mt-auto pt-2 text-xs text-charon/85">In alpha, expect rough edges</span>
       </li>
+
+      <li class="flex flex-col gap-2 py-5 sm:pl-8 sm:pr-0">
+        <a
+          class="group inline-flex items-center gap-3 self-start font-display text-lg font-medium text-ink"
+          href="#fluctus"
+        >
+          <img
+            src="/projects/fluctus.svg"
+            alt=""
+            width="32"
+            height="32"
+            class="project-icon h-8 w-8 shrink-0 rounded-[8px]"
+          />
+          <span class="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-fluctus/80">
+            Fluctus
+          </span>
+        </a>
+        <p class="m-0 max-w-md text-sm leading-relaxed text-ink-soft">
+          A dock, a battery widget, and glass effects for the <TermLink term="plasma">KDE Plasma</TermLink> desktop on <TermLink term="linux">Linux</TermLink>.
+        </p>
+        <span class="mt-auto pt-2 text-xs text-fluctus/85">In active development</span>
+      </li>
     </ul>
   </section>
 
-  <!-- Colecto -->
+  <!-- Charon -->
   <section
-    id="colecto"
+    id="charon"
     tabindex="-1"
-    aria-labelledby="colecto-heading"
-    class="project-section project-section-colecto py-12 focus:outline-none sm:py-16 lg:py-24"
+    aria-labelledby="charon-heading"
+    class="project-section project-section-charon py-12 focus:outline-none sm:py-16 lg:py-24"
   >
     <header class="flex flex-wrap items-end justify-between gap-6">
       <div class="flex max-w-2xl items-start gap-4 sm:gap-5">
         <img
-          src="/projects/colecto.svg"
-          alt="Colecto app icon"
+          src="/projects/charon.svg"
+          alt="Charon app icon"
           width="56"
           height="56"
           class="project-icon mt-0.5 h-12 w-12 shrink-0 rounded-[12px] sm:h-14 sm:w-14 sm:rounded-[14px]"
         />
         <div>
           <h2
-            id="colecto-heading"
+            id="charon-heading"
             class="m-0 text-[clamp(2rem,3.8vw,2.9rem)] leading-[1.08] font-medium tracking-[-0.025em] text-ink"
           >
-            Colecto
+            Charon
           </h2>
           <p class="mt-3 text-base text-ink-soft sm:text-lg">
-            A calm email app you can run entirely from the keyboard. Use it on its own, or with your own sync server.
+            Roblox has no app for <TermLink term="linux">Linux</TermLink>. Charon runs the official <TermLink term="roblox">Roblox</TermLink> web client as a regular desktop app, so you can join games without opening a browser.
           </p>
         </div>
       </div>
 
       <p class="m-0 flex flex-wrap gap-2.5">
         <a
-          class="inline-flex min-h-11 items-center rounded-full bg-colecto px-5 text-sm font-semibold text-colecto-ink transition-colors hover:bg-colecto-hover active:translate-y-px"
-          href="https://github.com/kogical/colecto/releases/latest"
+          class="inline-flex min-h-11 items-center rounded-full bg-charon px-5 text-sm font-semibold text-charon-ink transition-colors hover:bg-charon-hover active:translate-y-px"
+          href="https://github.com/kogical/charon/releases/latest"
           rel="noopener noreferrer"
         >
           Download
         </a>
         <a
-          class="inline-flex min-h-11 items-center rounded-full border border-colecto-line bg-colecto-surface px-5 text-sm font-medium text-ink transition-colors hover:border-colecto/70 active:translate-y-px"
-          href="https://github.com/kogical/colecto"
+          class="inline-flex min-h-11 items-center rounded-full border border-charon-line bg-charon-surface px-5 text-sm font-medium text-ink transition-colors hover:border-charon/70 active:translate-y-px"
+          href="https://github.com/kogical/charon"
           rel="noopener noreferrer"
         >
           Code and docs
@@ -166,29 +144,28 @@ import { CHARON_PILLARS, COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } fr
       </p>
     </header>
 
-    <!-- Open 4-column typographic spec band directly on the grid -->
     <ul
       role="list"
-      aria-label="Colecto highlights"
-      class="mt-10 grid list-none gap-x-8 gap-y-10 border-t border-colecto-line p-0 pt-8 sm:grid-cols-2 xl:grid-cols-4"
+      aria-label="Charon highlights"
+      class="mt-10 grid list-none gap-x-8 gap-y-10 border-t border-charon-line p-0 pt-8 sm:grid-cols-2 xl:grid-cols-4"
     >
       {
-        COLECTO_PILLARS.map((pillar) => (
+        CHARON_PILLARS.map((pillar) => (
           <li class="row-span-3 grid grid-rows-subgrid gap-y-2">
             <h3 class="m-0 text-base font-semibold text-ink">{pillar.title}</h3>
             <p class="m-0 text-sm leading-relaxed text-ink-soft">{pillar.detail}</p>
-            <span class="self-end pt-3 font-mono text-xs text-colecto/85">
-              {pillar.meta === 'IMAP, SMTP, JMAP' ? (
+            <span class="self-end pt-3 font-mono text-xs text-charon/85">
+              {pillar.meta === 'Wayland, PipeWire' ? (
                 <>
-                  <TermLink term="imap" align="left">IMAP</TermLink>,{' '}
-                  <TermLink term="smtp">SMTP</TermLink>,{' '}
-                  <TermLink term="jmap">JMAP</TermLink>
+                  <TermLink term="wayland" align="left">Wayland</TermLink>,{' '}
+                  <TermLink term="pipewire">PipeWire</TermLink>
                 </>
-              ) : pillar.meta === 'Docker' ? (
-                <TermLink term="docker">Docker</TermLink>
-              ) : pillar.meta === 'Rust core' ? (
+              ) : pillar.meta === 'WebAssembly' ? (
+                <TermLink term="webassembly">WebAssembly</TermLink>
+              ) : pillar.meta === 'WebGPU, Rust' ? (
                 <>
-                  <TermLink term="rust" align="right">Rust</TermLink> core
+                  <TermLink term="webgpu">WebGPU</TermLink>,{' '}
+                  <TermLink term="rust">Rust</TermLink>
                 </>
               ) : (
                 pillar.meta
@@ -199,38 +176,68 @@ import { CHARON_PILLARS, COLECTO_PILLARS, FLUCTUS_ADDONS, FLUCTUS_LIBRARIES } fr
       }
     </ul>
 
-    <details class="group mt-8 border-t border-colecto-line">
-      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium text-ink-soft transition-colors hover:text-ink">
-        <span class="inline-flex items-center gap-2.5">
-          <svg class="h-4 w-4 shrink-0 text-colecto/80 transition-colors group-hover:text-colecto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 5h16v5H4z M4 14h16v5H4z M7.5 7.5h.01 M7.5 16.5h.01" />
-          </svg>
-          <span>Run your own Colecto server</span>
-        </span>
-        <span class="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-muted transition-colors group-hover:text-ink">
-          <span class="group-open:hidden">Show</span>
-          <span class="hidden group-open:inline">Hide</span>
-          <svg class="h-3 w-3 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </span>
-      </summary>
-      <div class="pb-5">
-        <p class="mt-0 mb-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
-          You need a server with <TermLink term="docker">Docker</TermLink> and a domain name pointed at it. These commands set it up and print the
-          token you connect the app with.
-        </p>
-        <pre
-          role="region"
-          aria-label="Colecto Docker setup commands"
-          tabindex="0"
-          class="m-0 overflow-x-auto border border-colecto-line bg-colecto-well p-4 font-mono text-xs leading-relaxed text-ink-soft"
-        ><code>mkdir colecto &amp;&amp; cd colecto
-curl -fsSLO https://raw.githubusercontent.com/kogical/colecto/main/packaging/docker/compose.yaml
-echo "COLECTO_DOMAIN=mail.example.org" &gt; .env
-docker compose up -d &amp;&amp; docker compose exec colecto cat /data/access-token</code></pre>
-      </div>
-    </details>
+    <div class="mt-8 divide-y divide-charon-line border-t border-charon-line">
+      <details class="group">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium text-ink-soft transition-colors hover:text-ink">
+          <span class="inline-flex items-center gap-2.5">
+            <svg class="h-4 w-4 shrink-0 text-charon/80 transition-colors group-hover:text-charon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3.5 21 19.5H3z M12 10v4.5 M12 17.5h.01" />
+            </svg>
+            <span>What doesn't work yet</span>
+          </span>
+          <span class="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-muted transition-colors group-hover:text-ink">
+            <span class="group-open:hidden">Show</span>
+            <span class="hidden group-open:inline">Hide</span>
+            <svg class="h-3 w-3 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </summary>
+        <div class="pb-5">
+          <p class="mt-0 mb-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
+            Charon is in alpha. Expect crashes, drawing glitches, and some games that won't load. Controllers and touch screens don't work yet, and there is no sign-in screen: Charon uses a login cookie you save on your own computer.
+          </p>
+          <p class="m-0 max-w-2xl text-sm leading-relaxed text-ink-soft">
+            If something breaks, <a class="text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink" href="https://github.com/kogical/charon/issues/new/choose" rel="noopener noreferrer">open an issue</a> on the repo.
+          </p>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium text-ink-soft transition-colors hover:text-ink">
+          <span class="inline-flex items-center gap-2.5">
+            <svg class="h-4 w-4 shrink-0 text-charon/80 transition-colors group-hover:text-charon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 5.5h17v13h-17z M7.5 10l3 2.5-3 2.5 M12.5 15h4" />
+            </svg>
+            <span>Build it yourself</span>
+          </span>
+          <span class="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-muted transition-colors group-hover:text-ink">
+            <span class="group-open:hidden">Show</span>
+            <span class="hidden group-open:inline">Hide</span>
+            <svg class="h-3 w-3 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </summary>
+        <div class="pb-5">
+          <p class="mt-0 mb-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
+            Releases come as AppImage, Flatpak, .deb, and .rpm for x86-64 and ARM64. To build from source you need <TermLink term="rust" align="left">Rust</TermLink> and <TermLink term="just"><code class="font-mono text-ink">just</code></TermLink>.
+          </p>
+          <pre
+            role="region"
+            aria-label="Charon build and run commands"
+            tabindex="0"
+            class="m-0 overflow-x-auto border border-charon-line bg-charon-well p-4 font-mono text-xs leading-relaxed text-ink-soft"
+          ><code>git clone https://github.com/kogical/charon.git &amp;&amp; cd charon
+just setup --install
+just run</code></pre>
+        </div>
+      </details>
+    </div>
+
+    <p class="mt-6 max-w-2xl text-xs leading-relaxed text-ink-muted">
+      Charon is an unofficial project. It is not made by, affiliated with, or endorsed by Roblox Corporation, and it contains no Roblox code or assets. Roblox is a trademark of Roblox Corporation.
+    </p>
   </section>
 
   <!-- Fluctus -->
@@ -388,148 +395,5 @@ just install &amp;&amp; just glass enable</code></pre>
         </div>
       </details>
     </div>
-  </section>
-
-  <!-- Charon -->
-  <section
-    id="charon"
-    tabindex="-1"
-    aria-labelledby="charon-heading"
-    class="project-section project-section-charon py-12 focus:outline-none sm:py-16 lg:py-24"
-  >
-    <header class="flex flex-wrap items-end justify-between gap-6">
-      <div class="flex max-w-2xl items-start gap-4 sm:gap-5">
-        <img
-          src="/projects/charon.svg"
-          alt="Charon app icon"
-          width="56"
-          height="56"
-          class="project-icon mt-0.5 h-12 w-12 shrink-0 rounded-[12px] sm:h-14 sm:w-14 sm:rounded-[14px]"
-        />
-        <div>
-          <h2
-            id="charon-heading"
-            class="m-0 text-[clamp(2rem,3.8vw,2.9rem)] leading-[1.08] font-medium tracking-[-0.025em] text-ink"
-          >
-            Charon
-          </h2>
-          <p class="mt-3 text-base text-ink-soft sm:text-lg">
-            Roblox has no app for <TermLink term="linux">Linux</TermLink>. Charon runs the official <TermLink term="roblox">Roblox</TermLink> web client as a regular desktop app, so you can join games without opening a browser.
-          </p>
-        </div>
-      </div>
-
-      <p class="m-0 flex flex-wrap gap-2.5">
-        <a
-          class="inline-flex min-h-11 items-center rounded-full bg-charon px-5 text-sm font-semibold text-charon-ink transition-colors hover:bg-charon-hover active:translate-y-px"
-          href="https://github.com/kogical/charon/releases/latest"
-          rel="noopener noreferrer"
-        >
-          Download
-        </a>
-        <a
-          class="inline-flex min-h-11 items-center rounded-full border border-charon-line bg-charon-surface px-5 text-sm font-medium text-ink transition-colors hover:border-charon/70 active:translate-y-px"
-          href="https://github.com/kogical/charon"
-          rel="noopener noreferrer"
-        >
-          Code and docs
-        </a>
-      </p>
-    </header>
-
-    <ul
-      role="list"
-      aria-label="Charon highlights"
-      class="mt-10 grid list-none gap-x-8 gap-y-10 border-t border-charon-line p-0 pt-8 sm:grid-cols-2 xl:grid-cols-4"
-    >
-      {
-        CHARON_PILLARS.map((pillar) => (
-          <li class="row-span-3 grid grid-rows-subgrid gap-y-2">
-            <h3 class="m-0 text-base font-semibold text-ink">{pillar.title}</h3>
-            <p class="m-0 text-sm leading-relaxed text-ink-soft">{pillar.detail}</p>
-            <span class="self-end pt-3 font-mono text-xs text-charon/85">
-              {pillar.meta === 'Wayland, PipeWire' ? (
-                <>
-                  <TermLink term="wayland" align="left">Wayland</TermLink>,{' '}
-                  <TermLink term="pipewire">PipeWire</TermLink>
-                </>
-              ) : pillar.meta === 'WebAssembly' ? (
-                <TermLink term="webassembly">WebAssembly</TermLink>
-              ) : pillar.meta === 'WebGPU, Rust' ? (
-                <>
-                  <TermLink term="webgpu">WebGPU</TermLink>,{' '}
-                  <TermLink term="rust">Rust</TermLink>
-                </>
-              ) : (
-                pillar.meta
-              )}
-            </span>
-          </li>
-        ))
-      }
-    </ul>
-
-    <div class="mt-8 divide-y divide-charon-line border-t border-charon-line">
-      <details class="group">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium text-ink-soft transition-colors hover:text-ink">
-          <span class="inline-flex items-center gap-2.5">
-            <svg class="h-4 w-4 shrink-0 text-charon/80 transition-colors group-hover:text-charon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3.5 21 19.5H3z M12 10v4.5 M12 17.5h.01" />
-            </svg>
-            <span>What doesn't work yet</span>
-          </span>
-          <span class="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-muted transition-colors group-hover:text-ink">
-            <span class="group-open:hidden">Show</span>
-            <span class="hidden group-open:inline">Hide</span>
-            <svg class="h-3 w-3 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </summary>
-        <div class="pb-5">
-          <p class="mt-0 mb-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
-            Charon is in alpha. Expect crashes, drawing glitches, and some games that won't load. Controllers and touch screens don't work yet, and there is no sign-in screen: Charon uses a login cookie you save on your own computer.
-          </p>
-          <p class="m-0 max-w-2xl text-sm leading-relaxed text-ink-soft">
-            If something breaks, <a class="text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-ink" href="https://github.com/kogical/charon/issues/new/choose" rel="noopener noreferrer">open an issue</a> on the repo.
-          </p>
-        </div>
-      </details>
-
-      <details class="group">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium text-ink-soft transition-colors hover:text-ink">
-          <span class="inline-flex items-center gap-2.5">
-            <svg class="h-4 w-4 shrink-0 text-charon/80 transition-colors group-hover:text-charon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3.5 5.5h17v13h-17z M7.5 10l3 2.5-3 2.5 M12.5 15h4" />
-            </svg>
-            <span>Build it yourself</span>
-          </span>
-          <span class="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-muted transition-colors group-hover:text-ink">
-            <span class="group-open:hidden">Show</span>
-            <span class="hidden group-open:inline">Hide</span>
-            <svg class="h-3 w-3 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </summary>
-        <div class="pb-5">
-          <p class="mt-0 mb-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
-            Releases come as AppImage, Flatpak, .deb, and .rpm for x86-64 and ARM64. To build from source you need <TermLink term="rust" align="left">Rust</TermLink> and <TermLink term="just"><code class="font-mono text-ink">just</code></TermLink>.
-          </p>
-          <pre
-            role="region"
-            aria-label="Charon build and run commands"
-            tabindex="0"
-            class="m-0 overflow-x-auto border border-charon-line bg-charon-well p-4 font-mono text-xs leading-relaxed text-ink-soft"
-          ><code>git clone https://github.com/kogical/charon.git &amp;&amp; cd charon
-just setup --install
-just run</code></pre>
-        </div>
-      </details>
-    </div>
-
-    <p class="mt-6 max-w-2xl text-xs leading-relaxed text-ink-muted">
-      Charon is an unofficial project. It is not made by, affiliated with, or endorsed by Roblox Corporation, and it contains no Roblox code or assets. Roblox is a trademark of Roblox Corporation.
-    </p>
   </section>
 </BaseLayout>

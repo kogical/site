@@ -11,4 +11,4 @@
 
 ## Plain words first, tech names second
 
-Visitors were skipping the copy because every line was a stack of protocol and library names. Body text now says what a thing does for the person using it ("works with most email accounts", "uses no CPU when nothing on screen moves"). The technical names (IMAP, JMAP, Docker, licenses, repo paths) live only in the small grey meta lines and inside the install disclosures, where the people who want them will look. If a sentence only makes sense to someone who has used the tool, rewrite it or move the term to the meta line.
+Visitors were skipping the copy because every line was a stack of protocol and library names. Body text now says what a thing does for the person using it ("plays in its own window", "uses no CPU when nothing on screen moves"). The technical names (WebAssembly, Wayland, licenses, repo paths) live only in the small grey meta lines and inside the install disclosures, where the people who want them will look. If a sentence only makes sense to someone who has used the tool, rewrite it or move the term to the meta line.

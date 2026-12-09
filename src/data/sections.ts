@@ -6,38 +6,8 @@ export interface NavSection {
 
 export const SECTIONS: NavSection[] = [
   { id: 'overview', label: 'Kogical', shortTitle: 'Workshop' },
-  { id: 'colecto', label: 'Colecto', shortTitle: 'Mail' },
-  { id: 'fluctus', label: 'Fluctus', shortTitle: 'Plasma' },
   { id: 'charon', label: 'Charon', shortTitle: 'Roblox' },
-];
-
-export interface ColectoPillar {
-  title: string;
-  detail: string;
-  meta: string;
-}
-
-export const COLECTO_PILLARS: ColectoPillar[] = [
-  {
-    title: 'New mail shows up right away',
-    detail: 'Colecto is told about new messages the moment they arrive and keeps a copy on your device, so opening one never waits on the server.',
-    meta: 'IMAP, SMTP, JMAP',
-  },
-  {
-    title: 'Fits in on every system',
-    detail: 'It follows the look of whatever it runs on, so it feels like a Windows app on Windows and an iPhone app on an iPhone.',
-    meta: '6 platforms',
-  },
-  {
-    title: 'A server, if you want one',
-    detail: 'Run a small Colecto server and your mail keeps syncing while your laptop sleeps. It also gives you Colecto in the browser, and lets scripts and AI assistants read your mail within limits you set.',
-    meta: 'Docker',
-  },
-  {
-    title: 'Shady emails stay harmless',
-    detail: 'Risky code in emails is stripped out, images from the web stay blocked so senders can\'t tell when you open their mail, and your passwords are stored encrypted.',
-    meta: 'Rust core',
-  },
+  { id: 'fluctus', label: 'Fluctus', shortTitle: 'Plasma' },
 ];
 
 export interface FluctusModule {

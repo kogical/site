@@ -36,12 +36,6 @@ export const GLOSSARY = {
     href: 'https://en.wikipedia.org/wiki/Linux',
     source: 'Wikipedia',
   },
-  docker: {
-    title: 'Docker',
-    summary: 'A tool that packages an app and everything it needs into an isolated container so it runs the same anywhere.',
-    href: 'https://en.wikipedia.org/wiki/Docker_(software)',
-    source: 'Wikipedia',
-  },
   cmake: {
     title: 'CMake',
     summary: 'A build system generator that compiles C, C++, and Qt projects across different platforms.',
@@ -64,24 +58,6 @@ export const GLOSSARY = {
     title: 'Node.js',
     summary: 'A runtime that lets JavaScript and TypeScript run outside the browser, for servers and tools.',
     href: 'https://en.wikipedia.org/wiki/Node.js',
-    source: 'Wikipedia',
-  },
-  imap: {
-    title: 'IMAP',
-    summary: 'The standard protocol email apps use to read and stay in sync with messages stored on a mail server.',
-    href: 'https://en.wikipedia.org/wiki/Internet_Message_Access_Protocol',
-    source: 'Wikipedia',
-  },
-  smtp: {
-    title: 'SMTP',
-    summary: 'The standard internet protocol used to send outgoing email between servers and mail apps.',
-    href: 'https://en.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol',
-    source: 'Wikipedia',
-  },
-  jmap: {
-    title: 'JMAP',
-    summary: 'A modern, fast JSON-based replacement for IMAP and SMTP designed for instant syncing and lower battery use.',
-    href: 'https://en.wikipedia.org/wiki/JSON_Meta_Application_Protocol',
     source: 'Wikipedia',
   },
   roblox: {
