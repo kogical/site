@@ -14,14 +14,6 @@
   --color-cobalt: oklab(0.6902 -0.0338 -0.1453);
   --color-detent: oklab(0.7845 -0.1325 -0.0044);
 
-  /* Colecto brand palette (derived from colecto_palette.dart dark theme) */
-  --color-colecto: oklab(0.8297 -0.0669 0.0332);
-  --color-colecto-hover: oklab(0.8738 -0.0554 0.0274);
-  --color-colecto-ink: oklab(0.2153 -0.016 0.0073);
-  --color-colecto-surface: oklab(0.2244 -0.0088 0.0033);
-  --color-colecto-well: oklab(0.1951 -0.0071 0.002);
-  --color-colecto-line: oklab(0.3148 -0.0143 0.0049);
-
   /* Fluctus brand palette (derived from Plasma Breeze sky blue & logo.svg) */
   --color-fluctus: oklab(0.7453 -0.0706 -0.1059);
   --color-fluctus-hover: oklab(0.7865 -0.0646 -0.0903);
@@ -109,7 +101,6 @@
       --color-ink: oklab(1 0 0);
       --color-ink-soft: oklab(0.8964 -0.0059 -0.0146);
       --color-ink-muted: oklab(0.7954 -0.009 -0.0247);
-      --color-colecto-line: oklab(0.49 -0.025 0.01);
       --color-fluctus-line: oklab(0.51 -0.018 -0.062);
       --color-charon-line: oklab(0.5 0.014 0.062);
     }
@@ -519,20 +510,6 @@ main > :nth-child(n + 2) {
   );
 }
 
-.project-section-colecto {
-  --wash: 0.8297 -0.0669 0.0332;
-  --wash-peak: 0.075;
-}
-
-.project-section-colecto ::selection {
-  background: var(--color-colecto);
-  color: var(--color-colecto-ink);
-}
-
-.project-section-colecto :focus-visible {
-  outline-color: var(--color-colecto);
-}
-
 .project-section-fluctus {
   --wash: 0.7453 -0.0706 -0.1059;
   --wash-peak: 0.085;
@@ -714,7 +691,7 @@ main > :nth-child(n + 2) {
 }
 
 /*
- * Mobile section breadcrumb (CogDial.tsx, below `lg`): "Kogical / ⚙ Colecto" in the header.
+ * Mobile section breadcrumb (CogDial.tsx, below `lg`): "Kogical / ⚙ Charon" in the header.
  * The gear's rotation comes from the shared scroll spring in JS; everything else is CSS.
  */
 .crumb-sep {

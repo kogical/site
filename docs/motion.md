@@ -58,7 +58,7 @@ tabs, so the cog jumps when you return.
 ## Mobile section breadcrumb
 
 `CogDial.tsx`, below `lg`. There is no bottom bar on mobile. The header reads
-`Kogical / ⚙ Colecto`: a small 8-tooth gear and the current section name, next to the logo.
+`Kogical / ⚙ Charon`: a small 8-tooth gear and the current section name, next to the logo.
 Styles are the `.crumb*` rules in `global.css`.
 
 - The gear's rotation comes from the same spring as the desktop dial (scroll warp, detents,
