@@ -10,12 +10,12 @@ interface Props {
 
 const {
   title = 'Kogical | Software for the gaps',
-  description = 'Kogical builds open-source software, including Colecto, a cross-platform email app, and Fluctus, desktop widgets and glass effects for KDE Plasma.',
+  description = 'Kogical builds open-source software, including Colecto, a cross-platform email app, Fluctus, desktop widgets and glass effects for KDE Plasma, and Charon, which plays Roblox natively on Linux.',
 } = Astro.props;
 
 const year = new Date().getFullYear();
 
-// Footer links: project brand icons for Colecto & Fluctus, filled mark for GitHub
+// Footer links: project brand icons for Colecto, Fluctus & Charon, filled mark for GitHub
 const FOOTER_LINKS = [
   {
     label: 'Colecto',
@@ -26,6 +26,11 @@ const FOOTER_LINKS = [
     label: 'Fluctus',
     href: 'https://github.com/kogical/fluctus',
     img: '/projects/fluctus.svg',
+  },
+  {
+    label: 'Charon',
+    href: 'https://github.com/kogical/charon',
+    img: '/projects/charon.svg',
   },
   {
     label: 'GitHub',
