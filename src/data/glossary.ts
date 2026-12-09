@@ -84,6 +84,36 @@ export const GLOSSARY = {
     href: 'https://en.wikipedia.org/wiki/JSON_Meta_Application_Protocol',
     source: 'Wikipedia',
   },
+  roblox: {
+    title: 'Roblox',
+    summary: 'An online platform where people play and build games, called experiences, made by other players.',
+    href: 'https://en.wikipedia.org/wiki/Roblox',
+    source: 'Wikipedia',
+  },
+  wayland: {
+    title: 'Wayland',
+    summary: 'The modern way Linux desktops draw windows and handle keyboard and mouse input, replacing X11.',
+    href: 'https://en.wikipedia.org/wiki/Wayland_(protocol)',
+    source: 'Wikipedia',
+  },
+  pipewire: {
+    title: 'PipeWire',
+    summary: 'The service that handles audio and video streams on modern Linux desktops.',
+    href: 'https://en.wikipedia.org/wiki/PipeWire',
+    source: 'Wikipedia',
+  },
+  webassembly: {
+    title: 'WebAssembly',
+    summary: 'A compact program format that browsers can run at near-native speed, also usable outside the browser.',
+    href: 'https://en.wikipedia.org/wiki/WebAssembly',
+    source: 'Wikipedia',
+  },
+  webgpu: {
+    title: 'WebGPU',
+    summary: 'A modern graphics interface that lets web apps draw with the graphics card, similar to Vulkan or Metal.',
+    href: 'https://en.wikipedia.org/wiki/WebGPU',
+    source: 'Wikipedia',
+  },
 } as const satisfies Record<string, GlossaryEntry>;
 
 export type GlossaryKey = keyof typeof GLOSSARY;

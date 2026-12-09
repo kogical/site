@@ -77,17 +77,20 @@ const CRUMB_GEAR_PATH = buildFluidGearPath(CRUMB_TEETH, 1.6);
 const CRUMB_DEG_PER_SECTION = (360 / CRUMB_TEETH) * 4;
 
 /**
- * 3 detent pills fanned symmetrically along the left arc of the main gear centered at (220, 204).
+ * 4 detent pills fanned symmetrically along the left arc of the main gear centered at (220, 204).
+ * Status dots sit on a ~141px arc around the gear center, 56px apart vertically.
  */
 const ARC_SLOTS = [
-  { angleDeg: 36, topPx: 123, rightPx: 108 },
-  { angleDeg: 0, topPx: 191, rightPx: 122 },
-  { angleDeg: -36, topPx: 259, rightPx: 108 },
+  { angleDeg: 54, topPx: 107, rightPx: 98 },
+  { angleDeg: 18, topPx: 163, rightPx: 123 },
+  { angleDeg: -18, topPx: 219, rightPx: 123 },
+  { angleDeg: -54, topPx: 275, rightPx: 98 },
 ];
 
 // 2 teeth (36 deg) per section on the 20-tooth main gear
 const DETENT_STEP = 36;
-const START_ANGLE = 36;
+// Symmetric about 9 o'clock: first section at +54 deg (3 tooth pitches), last at -54 deg
+const START_ANGLE = 54;
 
 /**
  * Strictly monotonic periodic warp that gently biases scroll progress toward

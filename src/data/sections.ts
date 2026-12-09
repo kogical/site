@@ -8,6 +8,7 @@ export const SECTIONS: NavSection[] = [
   { id: 'overview', label: 'Kogical', shortTitle: 'Workshop' },
   { id: 'colecto', label: 'Colecto', shortTitle: 'Mail' },
   { id: 'fluctus', label: 'Fluctus', shortTitle: 'Plasma' },
+  { id: 'charon', label: 'Charon', shortTitle: 'Roblox' },
 ];
 
 export interface ColectoPillar {
@@ -99,5 +100,34 @@ export const FLUCTUS_LIBRARIES: FluctusModule[] = [
     summary: 'Powers Fluctus Battery by reading every battery on your computer, including Bluetooth devices and backup power units.',
     path: 'crates/scintilla/',
     license: 'Apache-2.0 / MIT',
+  },
+];
+
+export interface CharonPillar {
+  title: string;
+  detail: string;
+  meta: string;
+}
+
+export const CHARON_PILLARS: CharonPillar[] = [
+  {
+    title: 'Plays in its own window',
+    detail: 'Join live experiences in a normal desktop window, with full screen, mouse lock, chat, and sound.',
+    meta: 'Wayland, PipeWire',
+  },
+  {
+    title: 'The official client, unchanged',
+    detail: "Charon downloads Roblox's own web client from Roblox's servers, the same one a browser would load, and runs it as is.",
+    meta: 'WebAssembly',
+  },
+  {
+    title: 'No browser underneath',
+    detail: 'Graphics go straight to your graphics card and sound straight to your speakers, without a browser in the middle.',
+    meta: 'WebGPU, Rust',
+  },
+  {
+    title: 'Faster the second time',
+    detail: 'The client and the files each game downloads are kept on disk, so launching again skips most of the wait.',
+    meta: 'Local cache',
   },
 ];
