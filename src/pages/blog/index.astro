@@ -1,37 +1,58 @@
 ---
-// Scaffold: unstyled post list. Rendered per request, so published posts show up without a rebuild.
-import { getEmDashCollection } from 'emdash';
+// Post list. Rendered per request, so published posts show up without a rebuild.
+import { getEmDashCollection, getTaxonomyTerms } from 'emdash';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { listSections } from '../../lib/blog';
+import ArchiveHeader from '../../components/blog/ArchiveHeader.astro';
+import PostList from '../../components/blog/PostList.astro';
 
-const { entries: posts, error } = await getEmDashCollection('posts', {
-  orderBy: { published_at: 'desc' },
-});
+const [{ entries: posts, error }, categories] = await Promise.all([
+  getEmDashCollection('posts', { orderBy: { published_at: 'desc' } }),
+  getTaxonomyTerms('category'),
+]);
 if (error) throw error;
 
-const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
+// This list is the whole log, so it gives the entry numbers too (oldest is No. 001)
+const numbers = new Map(posts.map((p, i) => [p.id, posts.length - i]));
+
+// Only categories that have published posts
+const usedCategories = categories.filter((c) => posts.some((p) => p.data.terms?.category?.some((t) => t.id === c.id)));
+const linkClass = 'text-ink-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink';
 ---
 
-<BaseLayout title="Blog | Kogical" description="Notes and updates from Kogical." home={false}>
-  <link rel="alternate" type="application/rss+xml" title="Kogical blog" href="/blog/rss.xml" slot="head" />
-  <section class="py-12">
-    <h1 class="text-4xl font-medium text-ink">Blog</h1>
-    {posts.length === 0 && <p class="mt-6 text-ink-soft">No posts yet.</p>}
-    <ul role="list" class="mt-8 list-none space-y-8 p-0">
-      {
-        posts.map((post) => (
-          <li>
-            <a class="text-xl font-medium text-ink hover:underline" href={`/blog/${post.id}`}>
-              {post.data.title}
-            </a>
-            {post.data.publishedAt && (
-              <p class="mt-1 text-sm text-ink-muted">
-                <time datetime={post.data.publishedAt.toISOString()}>{dateFormat.format(post.data.publishedAt)}</time>
-              </p>
-            )}
-            {post.data.excerpt && <p class="mt-2 text-ink-soft">{post.data.excerpt}</p>}
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+<BaseLayout
+  sections={listSections(posts)}
+  title="Blog | Kogical" description="Build notes, release notes and small finds from Kogical." home={false} area="blog">
+  <ArchiveHeader title="Blog">
+    <div class="mt-5 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3">
+      <p class="m-0 max-w-[52ch] text-lg leading-relaxed text-ink-soft">
+        Build notes, release notes and small finds from the workshop. Why things exist, and what broke on the way.
+      </p>
+      <p class="m-0 inline-flex items-center gap-2 text-sm">
+        <svg class="h-3.5 w-3.5 text-ink-muted" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <circle cx="3" cy="13" r="1.75" />
+          <path d="M1.25 6.5a8.25 8.25 0 0 1 8.25 8.25h-2A6.25 6.25 0 0 0 1.25 8.5zM1.25 1.75a13 13 0 0 1 13 13h-2a11 11 0 0 0-11-11z" />
+        </svg>
+        <a class={linkClass} href="/blog/rss.xml">RSS feed</a>
+      </p>
+    </div>
+    {
+      usedCategories.length > 1 && (
+        <nav aria-label="Categories" class="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm">
+          <span class="text-xs text-ink-muted">Categories</span>
+          <ul role="list" class="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
+            {usedCategories.map((c) => (
+              <li>
+                <a class={linkClass} href={`/blog/category/${c.slug}`}>
+                  {c.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </ArchiveHeader>
+
+  <PostList posts={posts} numbers={numbers} />
 </BaseLayout>

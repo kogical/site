@@ -1,0 +1,106 @@
+---
+/**
+ * A post's own gear (see src/lib/post-cog.ts). CSS draws it in once and, on the post page, turns
+ * it with the reading position (scroll-driven animation, where supported).
+ *
+ * Its windows are the post's sections: one per h2, clockwise from the arm at 12 o'clock.
+ *
+ * - `drafted`: large, for the post header. Faint guide, drawn outline, dashed pitch circle, a
+ *   radius arm in the accent color and a "z = n" tooth-count callout. Given `sections`, each
+ *   window links to its section and names it under the callout on hover (a few lines of JS).
+ * - `mark`: small outline for post lists; turns one tooth when its entry is hovered.
+ *
+ * The window links are a pointer shortcut only: the Kog dial and the mobile contents menu are the
+ * accessible section navigation, so the gear stays aria-hidden and out of the tab order.
+ */
+import { postCog } from '../../lib/post-cog';
+
+interface Props {
+  slug: string;
+  variant?: 'drafted' | 'mark';
+  /** The post's color (its project's, else cobalt): outline, windows, arm and stylus */
+  accent?: string;
+  /** Turn with page scroll (post page only) */
+  spin?: boolean;
+  /** The post's h2 sections: window count, and links for the drafted gear */
+  sections?: Array<{ id: string; label: string }>;
+  /** Window count only, where the headings themselves aren't needed (lists) */
+  sectionCount?: number;
+  class?: string;
+}
+
+const { slug, variant = 'mark', accent = 'var(--color-cobalt)', spin = false, sections, class: className } = Astro.props;
+const cog = postCog(slug, sections?.length ?? Astro.props.sectionCount ?? 0);
+const drafted = variant === 'drafted';
+const linked = drafted && cog.windows && sections !== undefined;
+// Arm runs from the centre to the crest at 12 o'clock, then the callout leaves to the lower right
+const armTop = -100;
+---
+
+<svg
+  class:list={['post-cog', drafted ? 'post-cog-drafted' : 'post-cog-mark', linked && 'post-cog-linked', className]}
+  viewBox={drafted ? '-124 -124 248 248' : '-104 -104 208 208'}
+  aria-hidden="true"
+  focusable="false"
+  style={{ '--cog-accent': accent, '--cog-tooth': `${(360 / cog.teeth).toFixed(3)}deg` }}
+>
+  <g class:list={['post-cog-body', spin && 'post-cog-spin']}>
+    <g transform={`rotate(${cog.restDeg})`}>
+      {drafted && <path class="post-cog-guide" d={cog.rim} />}
+      <path class="post-cog-line post-cog-rim" d={cog.rim} pathLength="1" />
+      {
+        cog.cutouts.map((c, i) => {
+          const shape =
+            c.kind === 'circle' ? (
+              <circle class="post-cog-line post-cog-inner" cx={c.cx} cy={c.cy} r={c.r} pathLength="1" />
+            ) : (
+              <path class="post-cog-line post-cog-inner" d={c.d} pathLength="1" />
+            );
+          const section = linked ? sections?.[i] : undefined;
+          return section ? (
+            <a class="post-cog-window" href={`#${section.id}`} tabindex="-1" data-label={`${String(i + 1).padStart(2, '0')}  ${section.label}`}>
+              {shape}
+            </a>
+          ) : (
+            shape
+          );
+        })
+      }
+    </g>
+    <circle class="post-cog-line post-cog-inner" r={cog.boreR} pathLength="1" />
+    {cog.key && <path class="post-cog-line post-cog-inner" d={cog.key} pathLength="1" />}
+    {drafted && <circle class="post-cog-pitch" r={cog.pitchR} />}
+  </g>
+
+  {
+    drafted && (
+      <g class="post-cog-callout">
+        <line class="post-cog-arm" x1="0" y1="0" x2="0" y2={armTop + 4} />
+        <circle class="post-cog-stylus" cx="0" cy={armTop} r="3" />
+        <path class="post-cog-leader" d="M 62 78 L 84 100 L 118 100" />
+        <text class="post-cog-label" x="118" y="95" text-anchor="end">
+          z = {cog.teeth}
+        </text>
+        {linked && <text class="post-cog-label post-cog-section" x="118" y="116" text-anchor="end" />}
+      </g>
+    )
+  }
+</svg>
+
+<script>
+  // Name the window under the pointer beneath the callout. Labels longer than the callout
+  // line are cut, since SVG text can't ellipsize itself.
+  const MAX = 30;
+  for (const svg of document.querySelectorAll<SVGSVGElement>('.post-cog-linked')) {
+    const label = svg.querySelector('.post-cog-section');
+    if (!label) continue;
+    for (const win of svg.querySelectorAll<SVGAElement>('.post-cog-window')) {
+      win.addEventListener('pointerenter', () => {
+        const text = win.dataset.label ?? '';
+        label.textContent = text.length > MAX ? `${text.slice(0, MAX - 1).trimEnd()}…` : text;
+        svg.classList.add('is-pointing');
+      });
+      win.addEventListener('pointerleave', () => svg.classList.remove('is-pointing'));
+    }
+  }
+</script>

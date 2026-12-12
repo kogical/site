@@ -1,0 +1,31 @@
+---
+/**
+ * Portable Text `block` override for blog posts. h2/h3 get the anchor id that `postOutline()`
+ * assigned (copied onto the node as `_anchor`), plus a hover link to the section. Every other
+ * style falls through to EmDash's own Block, which keeps its text-align handling.
+ */
+import type { BlockProps } from 'astro-portabletext/types';
+import { Block } from 'emdash/ui';
+
+type Props = BlockProps & { node: BlockProps['node'] & { _anchor?: string } };
+
+const props = Astro.props as Props;
+const { node } = props;
+const anchor = node._anchor;
+const level = node.style === 'h2' || node.style === 'h3' ? node.style : null;
+const Tag = level ?? 'h2';
+---
+
+{
+  level && anchor ? (
+    <Tag id={anchor} tabindex="-1" class="post-heading">
+      <a class="post-heading-link" href={`#${anchor}`}>
+        <slot />
+      </a>
+    </Tag>
+  ) : (
+    <Block {...props}>
+      <slot />
+    </Block>
+  )
+}

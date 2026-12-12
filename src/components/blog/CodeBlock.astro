@@ -1,0 +1,21 @@
+---
+/**
+ * Code block for blog posts: replaces EmDash's default, whose colors are fixed hex values.
+ * A filename, when set, labels the block; otherwise the language does.
+ */
+interface Props {
+  node: { _type: 'code'; _key: string; code: string; language?: string; filename?: string };
+}
+
+const { node } = Astro.props;
+if (!node?.code) return null;
+
+const { code, language, filename } = node;
+const languageClass = language ? `language-${language}` : undefined;
+const label = filename || language;
+---
+
+<figure class="post-code">
+  {label && <figcaption class="post-code-label">{label}</figcaption>}
+  <pre class={languageClass} tabindex="0" aria-label={label ? `Code: ${label}` : 'Code'}><code class={languageClass}>{code}</code></pre>
+</figure>

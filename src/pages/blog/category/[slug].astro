@@ -1,0 +1,32 @@
+---
+// Posts in one category.
+import { decodeSlug, getEmDashCollection, getTerm } from 'emdash';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { listSections } from '../../../lib/blog';
+import ArchiveHeader from '../../../components/blog/ArchiveHeader.astro';
+import PostList from '../../../components/blog/PostList.astro';
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite('/404');
+const term = await getTerm('category', slug, { includeCounts: false });
+if (!term) return Astro.rewrite('/404');
+
+const { entries: posts, error } = await getEmDashCollection('posts', {
+  where: { category: term.slug },
+  orderBy: { published_at: 'desc' },
+});
+if (error) throw error;
+---
+
+<BaseLayout
+  sections={listSections(posts)}
+  title={`${term.label} | Kogical blog`}
+  description={term.description ?? `Kogical blog posts filed under ${term.label}.`}
+  home={false}
+  area="blog"
+>
+  <ArchiveHeader title={term.label} kicker="Category" count={posts.length}>
+    {term.description && <p class="mt-5 mb-0 max-w-[58ch] text-lg leading-relaxed text-ink-soft">{term.description}</p>}
+  </ArchiveHeader>
+  <PostList posts={posts} />
+</BaseLayout>

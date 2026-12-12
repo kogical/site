@@ -10,6 +10,12 @@
 - Square app icon: `public/brand/kogical-app-icon-square.svg`
 - Browser favicons: `public/favicon.svg` and `public/favicon.ico`
 
+## Favicons, app icons and the share image
+
+`bun run icons:export` (`scripts/export-icons.mjs`, uses the `sharp` Astro already depends on) renders from the brand SVGs into `public/`: `apple-touch-icon.png` (180), `icon-192.png` and `icon-512.png` (web manifest, and the publisher logo in post JSON-LD), and `og.png` (1200x630 share card: canvas, drafting grid, logotype). `public/site.webmanifest` lists them. `BaseLayout.astro` links the favicons, manifest, canonical URL and Open Graph tags on every page. Re-run the script after changing the logo.
+
+EmDash's Site Identity settings (logo, favicon) are for EmDash's admin and plugins; this site's pages don't read them and use the files above. A default OG image set there would only be a fallback in `getSeoMeta()`.
+
 ## Optional PNG / WebP Export
 
 When you need raster assets (Open Graph images, app icons, README badges), run:

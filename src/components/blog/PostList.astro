@@ -1,0 +1,71 @@
+---
+/**
+ * The post ledger used by /blog and the tag, category and author archives. Every entry links to
+ * its post and carries the post's gear (one window per section, in the post's color).
+ *
+ * A gear train: the gears sit on one vertical drive line and each entry hangs off its gear (date
+ * and number, title, excerpt). Hovering any entry turns the whole train one tooth, neighbours in
+ * opposite directions, like meshing gears. CSS: `.post-train*` in global.css.
+ */
+import { entryAnchor, entryNumber, entryNumbers, listDate, postOutline, postProject } from '../../lib/blog';
+import type { Post } from '../../../emdash-env';
+import PostCog from './PostCog.astro';
+
+interface Props {
+  posts: Array<{ id: string; data: Post }>;
+  emptyText?: string;
+  /** Entry numbers by post id; fetched when not given */
+  numbers?: Map<string, number>;
+}
+
+const { posts, emptyText = 'No posts yet.' } = Astro.props;
+const numbers = Astro.props.numbers ?? (posts.length > 0 ? await entryNumbers() : new Map<string, number>());
+
+const entries = posts.map((post) => {
+  const date = post.data.publishedAt ?? post.data.createdAt;
+  const n = numbers.get(post.id);
+  return {
+    id: post.id,
+    title: post.data.title,
+    excerpt: post.data.excerpt,
+    date,
+    number: n ? entryNumber(n) : undefined,
+    accent: postProject(post.data.terms)?.color,
+    sections: postOutline(post.data.content).headings.filter((h) => h.level === 2).length,
+  };
+});
+
+const titleLink =
+  'underline decoration-transparent decoration-1 underline-offset-[0.2em] transition-colors after:absolute after:inset-0 group-hover/post:decoration-line-strong';
+---
+
+{posts.length === 0 && <p class="mt-10 border-t border-line pt-8 text-ink-muted">{emptyText}</p>}
+
+{
+  posts.length > 0 && (
+    <ol role="list" class="post-train m-0 mt-10 list-none border-t border-line p-0 pt-4">
+      {entries.map((e) => (
+        <li id={entryAnchor(e.id)} tabindex="-1" class="post-train-stop relative focus:outline-none">
+          <article class="group/post relative grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-6 py-6 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-x-8">
+            <div class="post-train-hub relative z-[1] self-start">
+              <PostCog slug={e.id} variant="mark" accent={e.accent} sectionCount={e.sections} class="h-14 w-14 sm:h-16 sm:w-16" />
+            </div>
+            <div class="min-w-0 pt-1">
+              <p class="m-0 flex items-baseline gap-4 font-mono text-xs text-ink-muted">
+                <time datetime={e.date.toISOString()}>{listDate.format(e.date)}</time>
+                {e.number && <span class="tracking-wide opacity-70">{e.number}</span>}
+              </p>
+              <h2 class="mt-2 mb-0 text-[clamp(1.35rem,1.15rem+0.8vw,1.7rem)] leading-[1.18] font-medium tracking-[-0.018em] text-balance text-ink">
+                <a class={titleLink} href={`/blog/${e.id}`}>
+                  {e.title}
+                </a>
+              </h2>
+              {e.excerpt && <p class="mt-2 mb-0 line-clamp-2 max-w-[60ch] text-[0.975rem] leading-relaxed text-ink-soft">{e.excerpt}</p>}
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
