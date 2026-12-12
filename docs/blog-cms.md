@@ -44,9 +44,14 @@ The `Dockerfile` does every build step on the native runner, including for arm64
 
 1. **build**: `bun install` and `astro build`. `vite.ssr.noExternal: true` (production builds only; Vite's dev SSR can't handle it) bundles the server and all its JavaScript dependencies into `dist/server`, so the runtime needs no `node_modules`.
 2. **sharp**: Astro's image service imports `sharp` at runtime, so a standalone sharp install is fetched for the target architecture (`bun add --cpu --os`), at the version the build resolved.
-3. **runtime**: `gcr.io/distroless/nodejs24-debian13`, running as uid 1000, with `dist/` and sharp only (~285 MB; ~100 MiB of memory serving the blog).
+3. **libs**: copies `libstdc++` and `libgcc_s` from `oven/bun:*-slim` for the target architecture. sharp's libvips needs them and Bun's distroless image lacks them.
+4. **runtime**: `oven/bun:1.4.5-distroless`, running as uid 1000, with `dist/`, sharp and those two libraries (about 295 MB on armchair; about 50 MiB of memory idle and 115 MiB after a local burst of 300 requests, measured 2026-12-12).
 
-Bun is the package manager and build tool. Production runs on Node 24, because EmDash supports Node only (uses `node:sqlite`). Compiling to a single Bun executable doesn't work: `@astrojs/node` locates `dist/client` from `import.meta.url`, which is a virtual path inside the binary.
+Bun is the package manager, the build tool and the production runtime: it runs the `@astrojs/node` server build (`bun ./dist/server/entry.mjs`). It used about 60 MiB less memory than Node 24 for the same build, at the same response times.
+
+Bun is not a supported EmDash runtime: EmDash's docs cover Node.js (and Cloudflare Workers) only, and its SQLite adapter uses `node:sqlite`, which Bun 1.4 implements. What was checked on Bun 1.4.5: migrations and seeding, setup, the Access login, pages, RSS, media range requests and sharp. Before upgrading EmDash or Bun, build the image and run it against a copy of the production database. If something breaks on Bun only, the fallback is the Node runtime: `gcr.io/distroless/nodejs24-debian13` as the final stage (it ships `libstdc++`, so the libs stage goes), `CMD ["dist/server/entry.mjs"]`, and the health check through `/nodejs/bin/node`.
+
+Compiling to a single Bun executable (`bun build --compile`) doesn't work: `@astrojs/node` locates `dist/client` from `import.meta.url`, which is a virtual path inside the binary.
 
 ## Runtime environment
 

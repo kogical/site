@@ -37,7 +37,8 @@ RUN --mount=type=cache,id=bun-install,target=/root/.bun/install/cache \
 # Stage 3: the C++ runtime sharp's libvips links against, which distroless lacks (target arch, copy only)
 FROM oven/bun:1.4.5-slim AS libs
 
-# Stage 4: runtime. Bun runs the Node build (EmDash's SQLite is node:sqlite, which Bun provides).
+# Stage 4: runtime. Bun runs the @astrojs/node build. EmDash only documents Node, but its SQLite is
+# node:sqlite, which Bun provides; see docs/blog-cms.md for what was checked and the Node fallback.
 FROM oven/bun:1.4.5-distroless
 WORKDIR /app
 
