@@ -19,6 +19,7 @@
     "@astrojs/react": "^7.1.10",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/solid-js": "^8.0.0",
+    "@emdash-cms/cloudflare": "1.7.1",
     "@solidjs/web": "^2.0.4",
     "astro": "^7.4.14",
     "emdash": "^1.7.1",
