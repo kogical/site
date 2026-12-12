@@ -1,4 +1,5 @@
 // @ts-check
+import { mkdirSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,7 @@ import node from '@astrojs/node';
 import react from '@astrojs/react';
 import solidJs from '@astrojs/solid-js';
 import tailwindcss from '@tailwindcss/vite';
+import { access } from '@emdash-cms/cloudflare';
 import emdash, { local } from 'emdash/astro';
 import { sqlite } from 'emdash/db';
 
@@ -39,6 +41,12 @@ function stripAuthorHtmlComments() {
   };
 }
 
+// EmDash opens ./data/emdash.db but doesn't create the folder (in the container it's a volume).
+mkdirSync('data', { recursive: true });
+
+// `astro build` loads this config with NODE_ENV=production; `astro dev` doesn't.
+const isProductionBuild = process.env.NODE_ENV === 'production';
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://natix.dev',
@@ -54,6 +62,12 @@ export default defineConfig({
     emdash({
       database: sqlite({ url: 'file:./data/emdash.db' }),
       storage: local({ directory: './data/uploads', baseUrl: '/_emdash/api/media/file' }),
+      // Production login is Cloudflare Access (email code); passkeys are off. Access only lets the
+      // admin email through /_emdash, so the users it creates are admins. The audience is the
+      // Access app's AUD tag, CF_ACCESS_AUDIENCE at runtime. Local dev keeps passkeys.
+      ...(isProductionBuild
+        ? { auth: access({ teamDomain: 'muddy-union-e80d.cloudflareaccess.com', defaultRole: 50 }) }
+        : {}),
     }),
     stripAuthorHtmlComments(),
   ],
@@ -62,8 +76,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
-    // Bundle server dependencies into dist/server so the runtime image needs no node_modules.
-    ssr: { noExternal: true },
+    // Production builds bundle every server dependency into dist/server, so the runtime image needs
+    // no node_modules. Dev must not: Vite's dev SSR can't transform CommonJS packages.
+    ssr: { noExternal: isProductionBuild ? true : undefined },
     build: {
       minify: true,
       cssMinify: 'lightningcss',

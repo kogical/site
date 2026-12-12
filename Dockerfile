@@ -19,8 +19,8 @@ COPY astro.config.mjs tsconfig.json emdash-env.d.ts ./
 COPY public ./public
 COPY src ./src
 
-# EmDash opens its database while prerendering the landing page; give it a throwaway one.
-RUN mkdir -p data && bun run build && rm -rf data
+# EmDash opens a throwaway database in ./data while prerendering the landing page; drop it.
+RUN bun run build && rm -rf data
 
 # Stage 2: sharp and its native binaries (@img/*) for the target platform, at the version the build used
 FROM --platform=$BUILDPLATFORM oven/bun:1.4.5-slim AS sharp
