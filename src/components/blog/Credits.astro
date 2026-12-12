@@ -1,0 +1,34 @@
+---
+/**
+ * "arcultus with Claude" style credit line for lists. The first credit leads; the rest follow
+ * with their role labels. Names link to the author's archive.
+ */
+import type { ContentBylineCredit } from 'emdash';
+
+interface Props {
+  credits: ContentBylineCredit[];
+  /** Show role labels after secondary names */
+  roles?: boolean;
+}
+
+const { credits, roles = true } = Astro.props;
+const [lead, ...rest] = credits;
+const nameClass =
+  'text-ink-soft underline decoration-transparent underline-offset-4 transition-colors hover:text-ink hover:decoration-line-strong';
+---
+
+{
+  lead && (
+    <span>
+      <a class={nameClass} href={`/blog/author/${lead.byline.slug}`}>{lead.byline.displayName}</a>
+      {rest.length > 0 && ' with '}
+      {rest.map((credit, i) => (
+        <>
+          {i > 0 && (i === rest.length - 1 ? ' and ' : ', ')}
+          <a class={nameClass} href={`/blog/author/${credit.byline.slug}`}>{credit.byline.displayName}</a>
+          {roles && credit.roleLabel && <span class="text-ink-muted"> ({credit.roleLabel.toLowerCase()})</span>}
+        </>
+      ))}
+    </span>
+  )
+}

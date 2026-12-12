@@ -136,7 +136,7 @@
 /*
  * Page arrival: a quick, low-amplitude settle so the page doesn't pop in cold.
  * Only opacity + a few px of travel; the hero gear outline has its own slower fade.
- * Never applied to the fixed CogDial (a transformed ancestor would break `position: fixed`).
+ * Never applied to the fixed KogDial (a transformed ancestor would break `position: fixed`).
  */
 @keyframes page-arrive {
   from {
@@ -185,100 +185,147 @@ body > header {
 }
 
 /*
- * Header GitHub pill: exact 44x44 circle at rest, smoothly expands to the left
- * while keeping the icon anchored under the cursor, with an expanded hit cushion.
+ * Header site rail (Blog + GitHub). One bordered capsule with contiguous segments: nothing in it
+ * changes width, so the pointer can travel between the two without the target moving away. A
+ * carriage, the same tint as a pressed key, glides under the hovered or focused segment and
+ * rests under Blog while you are in the blog. The GitHub URL appears as a caption below.
  */
-.gh-pill {
-  transition:
-    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-/* Generous invisible hit area so edge/corner clicks never miss */
-.gh-pill::after {
-  content: '';
-  position: absolute;
-  inset: -8px -12px -8px -8px;
+.header-rail {
+  --rail-pad: 3px;
+  --rail-blog: 3.75rem;
+  --rail-gh: 2.25rem;
+  --rail-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  display: flex;
+  height: 2.75rem;
+  align-items: stretch;
+  padding: var(--rail-pad);
+  border: 1px solid color-mix(in oklab, var(--color-line) 80%, transparent);
   border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--color-surface) 60%, transparent);
+  transition: border-color 180ms var(--rail-ease);
 }
 
-.gh-pill:active {
-  transform: scale(0.98);
-}
-
-.gh-pill-label {
-  display: grid;
-  grid-template-columns: 0fr;
-  transition: grid-template-columns 240ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.gh-pill-inner {
-  overflow: hidden;
-  min-width: 0;
-}
-
-.gh-pill-text {
-  display: block;
-  white-space: nowrap;
-  padding-inline: 0.25rem 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1;
-  opacity: 0;
-  transform: translateX(4px);
+.header-rail-seg {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--color-ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
   transition:
-    opacity 140ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+    color 180ms var(--rail-ease),
+    scale 120ms var(--rail-ease);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .gh-pill:hover {
-    border-color: var(--color-line-strong);
-    background-color: var(--color-surface);
-    color: var(--color-ink);
-  }
-
-  .gh-pill:hover .gh-pill-label {
-    grid-template-columns: 1fr;
-  }
-
-  .gh-pill:hover .gh-pill-text {
-    opacity: 1;
-    transform: translateX(0);
-    transition:
-      opacity 180ms cubic-bezier(0.23, 1, 0.32, 1) 40ms,
-      transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
+.header-rail-blog {
+  width: var(--rail-blog);
 }
 
-.gh-pill:focus-visible {
-  border-color: var(--color-line-strong);
-  background-color: var(--color-surface);
+.header-rail-gh {
+  width: var(--rail-gh);
+}
+
+.header-rail-seg:active {
+  scale: 0.96;
+}
+
+.header-rail-seg[aria-current],
+.header-rail-seg:focus-visible {
   color: var(--color-ink);
 }
 
-.gh-pill:focus-visible .gh-pill-label {
-  grid-template-columns: 1fr;
+.header-rail-carriage {
+  position: absolute;
+  inset-block: var(--rail-pad);
+  left: var(--rail-pad);
+  width: var(--rail-blog);
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--color-ink) 9%, transparent);
+  opacity: 0;
+  transition:
+    translate 320ms var(--rail-ease),
+    width 320ms var(--rail-ease),
+    opacity 180ms var(--rail-ease);
 }
 
-.gh-pill:focus-visible .gh-pill-text {
+.header-rail:has(.header-rail-blog[aria-current]) .header-rail-carriage,
+.header-rail:has(.header-rail-blog:focus-visible) .header-rail-carriage {
   opacity: 1;
-  transform: translateX(0);
+}
+
+.header-rail:has(.header-rail-gh:focus-visible) .header-rail-carriage {
+  opacity: 1;
+  translate: var(--rail-blog);
+  width: var(--rail-gh);
+}
+
+.header-rail-caption {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--color-line);
+  border-radius: 9999px;
+  background-color: var(--color-surface);
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 -4px;
+  transition:
+    opacity 140ms var(--rail-ease),
+    translate 220ms var(--rail-ease);
+}
+
+.header-rail:has(.header-rail-gh:focus-visible) .header-rail-caption {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-rail:hover {
+    border-color: var(--color-line-strong);
+  }
+
+  .header-rail-seg:hover {
+    color: var(--color-ink);
+  }
+
+  .header-rail:has(.header-rail-blog:hover) .header-rail-carriage {
+    opacity: 1;
+    translate: 0;
+    width: var(--rail-blog);
+  }
+
+  .header-rail:has(.header-rail-gh:hover) .header-rail-carriage {
+    opacity: 1;
+    translate: var(--rail-blog);
+    width: var(--rail-gh);
+  }
+
+  .header-rail:has(.header-rail-gh:hover) .header-rail-caption {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 180ms var(--rail-ease) 120ms,
+      translate 240ms var(--rail-ease) 120ms;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gh-pill:active {
-    transform: none;
+  .header-rail-seg:active {
+    scale: none;
   }
 
-  .gh-pill-label {
-    transition: none;
-  }
-
-  .gh-pill-text {
-    transform: none;
+  .header-rail-carriage,
+  .header-rail-caption {
+    translate: none !important;
     transition: opacity 140ms ease;
   }
 }
@@ -691,7 +738,7 @@ main > :nth-child(n + 2) {
 }
 
 /*
- * Mobile section breadcrumb (CogDial.tsx, below `lg`): "Kogical / ⚙ Charon" in the header.
+ * Mobile section breadcrumb (KogDial.tsx, below `lg`): "Kogical / ⚙ Charon" in the header.
  * The gear's rotation comes from the shared scroll spring in JS; everything else is CSS.
  */
 .crumb-sep {
@@ -759,6 +806,10 @@ main > :nth-child(n + 2) {
   left: 0.75rem;
   min-width: min(11rem, calc(100vw - 9.5rem));
   max-width: calc(100vw - 9.5rem);
+  /* A long post outline scrolls inside the menu instead of running off the screen */
+  max-height: min(26rem, calc(100svh - 6rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 14px;
   border: 1px solid oklab(0.959 -0.003 -0.0051 / 0.1);
   /* Opaque on purpose: the header's arrival animation makes it a backdrop root, so a
@@ -825,4 +876,540 @@ main > :nth-child(n + 2) {
   .crumb-item[aria-current] {
     outline: 1px solid CanvasText;
   }
+}
+
+/*
+ * Blog post body. Portable Text renders plain HTML (p, h2, ul, blockquote, figure...), so the
+ * reading typography lives here rather than in utility classes. Ink grays only: links are
+ * underlined, never tinted (see docs/copy-and-style.md).
+ */
+.post-body {
+  /* rem, not ch: ch follows each element's own font size, so headings and quotes would run wider */
+  --post-measure: 42rem;
+  color: var(--color-ink-soft);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 640px) {
+  .post-body {
+    font-size: 1.125rem;
+  }
+}
+
+.post-body > * {
+  max-width: var(--post-measure);
+  margin-block: 0;
+}
+
+.post-body > * + * {
+  margin-top: 1.25em;
+}
+
+.post-body :where(strong, b) {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.post-body :where(a:not(.post-heading-link)) {
+  color: var(--color-ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 160ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .post-body :where(a:not(.post-heading-link)):hover {
+    text-decoration-color: var(--color-ink);
+  }
+}
+
+/* Headings: Fraunces like the landing page. The anchor link wraps the text; a hash appears on hover. */
+.post-body :where(h2, h3, h4) {
+  color: var(--color-ink);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  scroll-margin-top: calc(84px + env(safe-area-inset-top, 0px));
+}
+
+.post-body h2 {
+  margin-top: 2.4em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--color-line);
+  font-size: clamp(1.45rem, 1.2rem + 0.9vw, 1.8rem);
+  line-height: 1.2;
+}
+
+.post-body h3 {
+  margin-top: 1.9em;
+  font-size: clamp(1.18rem, 1.08rem + 0.4vw, 1.32rem);
+  line-height: 1.3;
+}
+
+.post-body h4 {
+  margin-top: 1.6em;
+  font-family: var(--font-sans);
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.post-body :where(h2, h3) + * {
+  margin-top: 0.7em;
+}
+
+.post-body > :first-child {
+  margin-top: 0;
+}
+
+.post-heading:focus {
+  outline: none;
+}
+
+.post-heading-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.post-heading-link::after {
+  content: '#';
+  margin-left: 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.7em;
+  font-weight: 400;
+  color: var(--color-ink-muted);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.post-heading-link:focus-visible::after,
+.post-heading:target .post-heading-link::after {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .post-heading-link:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Lists: gray markers, a touch of air between items */
+.post-body :where(ul, ol) {
+  padding-left: 1.35em;
+}
+
+.post-body :where(li) + li,
+.post-body :where(li) > :where(ul, ol) {
+  margin-top: 0.45em;
+}
+
+.post-body ul {
+  list-style: disc;
+}
+
+.post-body ol {
+  list-style: decimal;
+}
+
+.post-body li::marker {
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quotes: set in Fraunces and indented. No colored rule (see copy-and-style.md). */
+.post-body blockquote {
+  position: relative;
+  padding-left: 1.6em;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.2em;
+  font-weight: 400;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.post-body blockquote::before {
+  content: '\201C';
+  position: absolute;
+  left: 0;
+  top: -0.12em;
+  font-size: 1.9em;
+  line-height: 1;
+  color: var(--color-ink-muted);
+  font-style: normal;
+}
+
+.post-body blockquote p {
+  margin: 0;
+}
+
+.post-body blockquote p + p {
+  margin-top: 0.8em;
+}
+
+/* Inline code and code blocks */
+.post-body :not(pre) > code {
+  padding: 0.12em 0.38em;
+  border: 1px solid var(--color-line);
+  border-radius: 0.3rem;
+  background: var(--color-well);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.post-body .post-code {
+  margin-inline: 0;
+  border: 1px solid var(--color-line);
+  background: var(--color-well);
+}
+
+.post-code-label {
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.post-code pre {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  tab-size: 2;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+.post-code pre:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Media, figures and tables */
+.post-body :where(img, video, iframe) {
+  max-width: 100%;
+  height: auto;
+}
+
+.post-body :where(figure) {
+  margin-inline: 0;
+}
+
+.post-body :where(figcaption):not(.post-code-label) {
+  margin-top: 0.6rem;
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.post-body hr {
+  height: 0;
+  margin-block: 2.5em;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.post-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-body :where(th, td) {
+  padding: 0.55em 0.8em 0.55em 0;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.post-body th {
+  color: var(--color-ink);
+  font-weight: 600;
+  border-bottom-color: var(--color-line-strong);
+}
+
+/* Byline avatar placeholder: initials on a quiet disc */
+.byline-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 9999px;
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/*
+ * Per-post gears (components/blog/PostCog.astro). Ink outline; the accent (cobalt, or the post's
+ * project color) only marks the drafting arm and the callout, like the hero diagram.
+ * Motion: drawn in once on arrival, then only moves when the reader does (scroll or hover).
+ */
+.post-cog {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The gear is centred on (0, 0) of its viewBox. With transform-box: view-box the reference box
+   starts at the coordinate origin, not the viewBox's top-left corner, so 50% 50% would pivot
+   around (124, 124), off to one side. */
+.post-cog-body {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.post-cog-line {
+  /* Always in the post's color: its project's, else cobalt */
+  stroke: color-mix(in oklab, var(--cog-accent) 62%, var(--color-ink));
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.post-cog-inner {
+  stroke-opacity: 0.55;
+}
+
+.post-cog-guide {
+  stroke: var(--color-ink);
+  stroke-opacity: 0.08;
+  stroke-width: 6;
+  vector-effect: non-scaling-stroke;
+}
+
+.post-cog-pitch {
+  stroke: var(--color-ink);
+  stroke-opacity: 0.14;
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.post-cog-arm,
+.post-cog-leader {
+  stroke: color-mix(in oklab, var(--cog-accent) 70%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.post-cog-leader {
+  stroke: var(--color-line-strong);
+}
+
+.post-cog-stylus {
+  fill: var(--cog-accent);
+  stroke: none;
+}
+
+.post-cog-label {
+  fill: var(--color-ink-muted);
+  stroke: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+/* Post list, `train` layout: gears sit on one vertical drive line through their hubs. Hovering
+   any entry turns the whole train, alternate gears in opposite directions, as meshing gears do. */
+.post-train-stop {
+  --hub-y: calc(1.5rem + 1.75rem);
+}
+
+@media (min-width: 40rem) {
+  .post-train-stop {
+    --hub-y: calc(1.5rem + 2rem);
+  }
+}
+
+.post-train-stop::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--hub-y) - 1.5rem - 0.5px);
+  width: 1px;
+  background-color: var(--color-line-strong);
+}
+
+.post-train-stop:first-child::before {
+  top: var(--hub-y);
+}
+
+.post-train-stop:last-child::before {
+  bottom: auto;
+  height: var(--hub-y);
+}
+
+.post-train-stop:only-child::before {
+  display: none;
+}
+
+/* The gear's own disc hides the line behind it */
+.post-train-hub::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border-radius: 9999px;
+  background-color: var(--color-canvas);
+}
+
+.post-train-hub .post-cog {
+  position: relative;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .post-train:has(.group\/post:hover) .post-train-stop:nth-child(odd) .post-cog-mark .post-cog-body {
+    transform: rotate(var(--cog-tooth));
+  }
+
+  .post-train:has(.group\/post:hover) .post-train-stop:nth-child(even) .post-cog-mark .post-cog-body {
+    transform: rotate(calc(-1 * var(--cog-tooth)));
+  }
+}
+
+/* Section windows (drafted gear with sections): each window links to its h2. The fill is
+   transparent paint so the whole window takes the pointer, not just its outline. */
+.post-cog-window {
+  cursor: pointer;
+}
+
+.post-cog-window .post-cog-inner {
+  fill: transparent;
+  pointer-events: all;
+  transition:
+    fill 180ms ease-out,
+    stroke 180ms ease-out,
+    stroke-opacity 180ms ease-out;
+}
+
+.post-cog-window:hover .post-cog-inner {
+  fill: color-mix(in oklab, var(--cog-accent) 16%, transparent);
+  stroke: var(--cog-accent);
+  stroke-opacity: 1;
+}
+
+.post-cog-section {
+  fill: var(--color-ink-soft);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.post-cog-linked.is-pointing .post-cog-section {
+  opacity: 1;
+}
+
+
+.post-cog-mark .post-cog-line {
+  stroke: color-mix(in oklab, var(--cog-accent) 82%, var(--color-ink));
+  stroke-width: 1.2;
+}
+
+/* The mark's body carries a faint wash of its color, so the windows read as cut-outs */
+.post-cog-mark .post-cog-rim {
+  fill: color-mix(in oklab, var(--cog-accent) 12%, transparent);
+  transition: fill 240ms ease-out;
+}
+
+.post-cog-mark .post-cog-body {
+  transition: transform 700ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .group\/post:hover .post-cog-mark .post-cog-body {
+    transform: rotate(var(--cog-tooth));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .group\/post:hover .post-cog-mark .post-cog-line {
+    stroke: var(--cog-accent);
+  }
+
+  .group\/post:hover .post-cog-mark .post-cog-rim {
+    fill: color-mix(in oklab, var(--cog-accent) 22%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Draw-in: every outline traces from nothing, inner cut-outs a beat later */
+  .post-cog-drafted .post-cog-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: cog-draw 2600ms cubic-bezier(0.33, 0.6, 0.3, 1) 200ms forwards;
+  }
+
+  .post-cog-drafted .post-cog-inner {
+    animation-delay: 1100ms;
+    animation-duration: 1800ms;
+  }
+
+  .post-cog-drafted .post-cog-callout,
+  .post-cog-drafted .post-cog-pitch {
+    opacity: 0;
+    animation: page-arrive-fade 1400ms ease-out 1600ms forwards;
+  }
+
+  /* The post's gear turns half a revolution over the length of the page */
+  @supports (animation-timeline: scroll()) {
+    .post-cog-spin {
+      animation: cog-turn linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes cog-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cog-turn {
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+/* End-of-post mark: a small 8-tooth gear after the last word, the way magazines close a story.
+   A mask, so it takes the text color (the shape is fluidGearPath(8, 2.2) with a bore). */
+.post-body > p:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.4em;
+  vertical-align: -0.06em;
+  background-color: var(--color-ink-muted);
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-12%20-12%2024%2024%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M%206.67%2C-2.76%20Q%207.05%2C-1.52%208.69%2C-1.38%20Q%209.98%2C-1.02%2010.03%2C0.00%20Q%209.98%2C1.02%208.69%2C1.38%20Q%207.05%2C1.52%206.67%2C2.76%20Q%206.06%2C3.91%207.12%2C5.17%20Q%207.78%2C6.33%207.09%2C7.09%20Q%206.33%2C7.78%205.17%2C7.12%20Q%203.91%2C6.06%202.76%2C6.67%20Q%201.52%2C7.05%201.38%2C8.69%20Q%201.02%2C9.98%200.00%2C10.03%20Q%20-1.02%2C9.98%20-1.38%2C8.69%20Q%20-1.52%2C7.05%20-2.76%2C6.67%20Q%20-3.91%2C6.06%20-5.17%2C7.12%20Q%20-6.33%2C7.78%20-7.09%2C7.09%20Q%20-7.78%2C6.33%20-7.12%2C5.17%20Q%20-6.06%2C3.91%20-6.67%2C2.76%20Q%20-7.05%2C1.52%20-8.69%2C1.38%20Q%20-9.98%2C1.02%20-10.03%2C0.00%20Q%20-9.98%2C-1.02%20-8.69%2C-1.38%20Q%20-7.05%2C-1.52%20-6.67%2C-2.76%20Q%20-6.06%2C-3.91%20-7.12%2C-5.17%20Q%20-7.78%2C-6.33%20-7.09%2C-7.09%20Q%20-6.33%2C-7.78%20-5.17%2C-7.12%20Q%20-3.91%2C-6.06%20-2.76%2C-6.67%20Q%20-1.52%2C-7.05%20-1.38%2C-8.69%20Q%20-1.02%2C-9.98%20-0.00%2C-10.03%20Q%201.02%2C-9.98%201.38%2C-8.69%20Q%201.52%2C-7.05%202.76%2C-6.67%20Q%203.91%2C-6.06%205.17%2C-7.12%20Q%206.33%2C-7.78%207.09%2C-7.09%20Q%207.78%2C-6.33%207.12%2C-5.17%20Q%206.06%2C-3.91%206.67%2C-2.76%20Z%20M%203.4%200%20A%203.4%203.4%200%201%200%20-3.4%200%20A%203.4%203.4%200%201%200%203.4%200%20Z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+
+/* Project posts: the landing page's section wash behind the post header */
+.post-wash::before {
+  height: 28rem;
+  top: -4rem;
+}
+
+/* First paragraph opens with a Fraunces drop cap */
+.post-body.has-drop-cap > p:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.12em 0 0;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 3.35em;
+  font-weight: 500;
+  line-height: 0.82;
 }

@@ -3,49 +3,16 @@ import Lenis from 'lenis';
 import { createSpring, rubberBand } from '../lib/spring';
 import { initTermLinks } from '../lib/term-links';
 import type { NavSection } from '../data/sections';
+import { fluidGearPath } from '../lib/gear-path';
+import { DETENT_STEP, KOG_LAYOUTS, type KogLayoutName } from '../lib/kog-layout';
 
-interface CogDialProps {
+interface KogDialProps {
   sections: NavSection[];
-}
-
-/**
- * Generates a stylized, fluid Bezier-curved gear centered at (0, 0) where:
- * - Tooth #0 crest is centered at angle 0 deg (3-o'clock)
- * - Valley #0 is centered at angle (180 / teeth) deg
- * Continuous quadratic curves give soft sculptural lobes instead of sharp machined teeth,
- * while preserving shared-module pitch-circle clearance so two gears mesh cleanly.
- */
-function buildFluidGearPath(teeth: number, modulePx: number): string {
-  const rPitch = (modulePx * teeth) / 2;
-  const rOuter = rPitch + 0.56 * modulePx;
-  const rRoot = rPitch - 0.72 * modulePx;
-  const pitchAngle = (Math.PI * 2) / teeth;
-
-  const pt = (r: number, a: number) => `${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`;
-  const parts: string[] = [];
-
-  for (let i = 0; i < teeth; i++) {
-    const c = i * pitchAngle;
-    const pValleyStart = pt(rRoot, c - pitchAngle * 0.5);
-    const pRootL = pt(rRoot, c - pitchAngle * 0.27);
-    const pMidL = pt(rPitch, c - pitchAngle * 0.2);
-    const pTipL = pt(rOuter, c - pitchAngle * 0.13);
-    const pCrest = pt(rOuter, c);
-    const pTipR = pt(rOuter, c + pitchAngle * 0.13);
-    const pMidR = pt(rPitch, c + pitchAngle * 0.2);
-    const pRootR = pt(rRoot, c + pitchAngle * 0.27);
-    const pValleyEnd = pt(rRoot, c + pitchAngle * 0.5);
-
-    if (i === 0) {
-      parts.push(`M ${pValleyStart}`);
-    }
-    parts.push(`Q ${pRootL} ${pMidL}`);
-    parts.push(`Q ${pTipL} ${pCrest}`);
-    parts.push(`Q ${pTipR} ${pMidR}`);
-    parts.push(`Q ${pRootR} ${pValleyEnd}`);
-  }
-  parts.push('Z');
-  return parts.join(' ');
+  /**
+   * Where pills and pins go (src/lib/kog-layout.ts). `fixed`: the landing page's three detent
+   * slots. `ride`: any number of sections (a post's headings) riding the gear's left arc.
+   */
+  layout?: KogLayoutName;
 }
 
 // Shared module for stylized 20T main gear + 10T counter-rotating pinion (echoes the 20T hero cog)
@@ -66,28 +33,15 @@ const CONTACT_ANGLE_RAD = (CONTACT_ANGLE_DEG * Math.PI) / 180;
 const CX2 = CX1 + CENTER_DIST * Math.cos(CONTACT_ANGLE_RAD); // ~180.14
 const CY2 = CY1 + CENTER_DIST * Math.sin(CONTACT_ANGLE_RAD); // ~81.31
 
-const MAIN_GEAR_PATH = buildFluidGearPath(Z_MAIN, MODULE);
-const PINION_GEAR_PATH = buildFluidGearPath(Z_PINION, MODULE);
+const MAIN_GEAR_PATH = fluidGearPath(Z_MAIN, MODULE);
+const PINION_GEAR_PATH = fluidGearPath(Z_PINION, MODULE);
 
 // Mobile header breadcrumb: a small smooth-lobed gear beside the current section name.
 // Same lobe profile as the desktop gears, sized for the top bar.
 const CRUMB_TEETH = 8;
-const CRUMB_GEAR_PATH = buildFluidGearPath(CRUMB_TEETH, 1.6);
+const CRUMB_GEAR_PATH = fluidGearPath(CRUMB_TEETH, 1.6);
 // Four teeth of turn per section: enough to read as a gear turning, slow enough to stay ambient
 const CRUMB_DEG_PER_SECTION = (360 / CRUMB_TEETH) * 4;
-
-/**
- * 3 detent pills fanned symmetrically along the left arc of the main gear centered at (220, 204).
- */
-const ARC_SLOTS = [
-  { angleDeg: 36, topPx: 123, rightPx: 108 },
-  { angleDeg: 0, topPx: 191, rightPx: 122 },
-  { angleDeg: -36, topPx: 259, rightPx: 108 },
-];
-
-// 2 teeth (36 deg) per section on the 20-tooth main gear
-const DETENT_STEP = 36;
-const START_ANGLE = 36;
 
 /**
  * Strictly monotonic periodic warp that gently biases scroll progress toward
@@ -109,11 +63,12 @@ function warpScrollProgress(p: number): number {
   );
 }
 
-export default function CogDial(props: CogDialProps) {
+export default function KogDial(props: KogDialProps) {
+  const layout = () => KOG_LAYOUTS[props.layout ?? 'fixed'];
   const [activeIndex, setActiveIndex] = createSignal(0);
   // Desktop gear follows scroll/drag through a non-overshooting critically damped spring.
   const deskSpring = createSpring(0, { stiffness: 140, damping: 24.5, noOvershoot: true });
-  const displayAngle = () => START_ANGLE - deskSpring.value() * DETENT_STEP;
+  const displayAngle = () => layout().gearAngle(deskSpring.value());
   // 0 when resting on a section, 1 halfway between; drives color & emphasis continuously
   const deskTravel = () => Math.min(1, Math.abs(deskSpring.value() - Math.round(deskSpring.value())) * 2);
   const [isDragging, setIsDragging] = createSignal(false);
@@ -147,12 +102,16 @@ export default function CogDial(props: CogDialProps) {
   // Breadcrumb gear shares the desktop spring, so it eases and detents the same way
   const crumbAngle = () => deskSpring.value() * CRUMB_DEG_PER_SECTION;
 
+  // Document position, not offsetTop: list entries sit inside positioned containers, where
+  // offsetTop counts from the container instead of the page
+  const pageTop = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY;
+
   function getAnchors(): number[] {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     return props.sections
       .map((s) => document.getElementById(s.id))
       .filter((el): el is HTMLElement => el !== null)
-      .map((el, i) => (i === 0 ? 0 : Math.min(el.offsetTop - 84, maxScroll)));
+      .map((el, i) => (i === 0 ? 0 : Math.min(pageTop(el) - 84, maxScroll)));
   }
 
   function scrollYForProgress(progress: number): number {
@@ -424,11 +383,14 @@ export default function CogDial(props: CogDialProps) {
 
       const anchors = elements.map((el, i) => {
         if (i === 0) return 0;
-        return Math.min(el.offsetTop - 84, maxScroll);
+        return Math.min(pageTop(el) - 84, maxScroll);
       });
 
       let progress = 0;
-      if (scrollY >= maxScroll - 4) {
+      // At the bottom the last section is current, but only if the page scrolls at all: a short
+      // list that fits the window should stay on its first entry
+      const scrolls = document.documentElement.scrollHeight - window.innerHeight > 4;
+      if (scrolls && scrollY >= maxScroll - 4) {
         progress = elements.length - 1;
       } else {
         for (let i = 0; i < anchors.length - 1; i++) {
@@ -509,20 +471,17 @@ export default function CogDial(props: CogDialProps) {
   });
 
   const activeSection = () => props.sections[activeIndex()] ?? props.sections[0];
-  // Crisp white status tone: full white when seated, softer cool white in motion
-  const pinColor = () =>
-    `color-mix(in oklab, oklab(1 0 0) ${((1 - deskTravel()) * 100).toFixed(1)}%, oklab(0.7258 -0.0088 -0.0267))`;
-
   // Exact world coordinates (in 220x340 desktop container space) of the gear's index pin
   // and the active pill's status dot, so a crisp hairline connects them.
   const connector = () => {
-    const rad = (displayAngle() * Math.PI) / 180;
+    const maxIdx = Math.max(0, layout().slotCount(props.sections.length) - 1);
+    const idx = Math.max(0, Math.min(maxIdx, Math.round(deskSpring.value())));
+    const slot = layout().pill(idx, deskSpring.value());
+
+    const rad = ((displayAngle() + layout().pinAngle(layout().pinFor(idx))) * Math.PI) / 180;
     const pinX = CX1 - 65 * Math.cos(rad);
     const pinY = CY1 - 65 * Math.sin(rad);
 
-    const maxIdx = Math.max(0, Math.min(ARC_SLOTS.length - 1, props.sections.length - 1));
-    const idx = Math.max(0, Math.min(maxIdx, Math.round(deskSpring.value())));
-    const slot = ARC_SLOTS[idx] ?? ARC_SLOTS[0];
     const near = Math.max(0, 1 - Math.abs(deskSpring.value() - idx));
 
     const dotX = 220 - slot.rightPx - near * 5 - 16;
@@ -546,7 +505,7 @@ export default function CogDial(props: CogDialProps) {
 
   return (
     <>
-    <nav aria-label="Section dial" class="pointer-events-none fixed z-40 hidden lg:block">
+    <nav aria-label={`${layout().label} dial`} class="pointer-events-none fixed z-40 hidden lg:block">
       {/* Desktop: middle-right stylized fluid gear train (20T main + 10T counter-rotating pinion) */}
       <div class="pointer-events-none fixed top-1/2 right-0 hidden h-[340px] w-[220px] -translate-y-1/2 lg:block">
         {/* Crisp white hairline connecting the active pill's status dot to the gear's index pin */}
@@ -570,14 +529,21 @@ export default function CogDial(props: CogDialProps) {
         <ul class="pointer-events-none absolute inset-0 m-0 list-none p-0">
           <For each={props.sections}>
             {(section, idx) => {
-              const slot = () => ARC_SLOTS[idx()] ?? ARC_SLOTS[0];
+              const slot = () => layout().pill(idx(), deskSpring.value());
               const isActive = () => idx() === activeIndex();
               // Continuous proximity instead of binary lock/unlock snapping
               const nearness = () => Math.max(0, 1 - Math.abs(deskSpring.value() - idx()));
               return (
                 <li
                   class="pointer-events-auto absolute"
-                  style={{ top: `${slot().topPx}px`, right: `${slot().rightPx}px` }}
+                  style={{
+                    top: `${slot().topPx.toFixed(2)}px`,
+                    right: `${slot().rightPx.toFixed(2)}px`,
+                    opacity: slot().opacity < 1 ? slot().opacity.toFixed(3) : undefined,
+                    // Fully faded pills leave the tab order and the accessibility tree; the dial's
+                    // arrow keys and the page's own headings still reach them.
+                    visibility: slot().opacity <= 0 ? 'hidden' : undefined,
+                  }}
                 >
                   <a
                     href={`#${section.id}`}
@@ -594,7 +560,12 @@ export default function CogDial(props: CogDialProps) {
                       'background-color': `color-mix(in oklab, var(--color-surface) ${(nearness() * 100).toFixed(1)}%, color-mix(in oklab, var(--color-canvas) 85%, transparent))`,
                     }}
                   >
-                    <span>{section.label}</span>
+                    <span
+                      class={layout().truncateLabels ? 'block max-w-44 truncate' : undefined}
+                      title={layout().truncateLabels ? section.label : undefined}
+                    >
+                      {section.label}
+                    </span>
                     <span
                       aria-hidden="true"
                       class="h-1.5 w-1.5 rounded-full"
@@ -615,7 +586,7 @@ export default function CogDial(props: CogDialProps) {
           ref={wheelBtnRef}
           type="button"
           class="group pointer-events-auto absolute inset-y-0 right-0 h-[340px] w-[135px] cursor-grab touch-none border-0 bg-transparent p-0 select-none active:cursor-grabbing"
-          aria-label={`Section cog dial. Current: ${activeSection()?.label ?? ''}. Scroll page, drag, click, or use arrow keys.`}
+          aria-label={`${layout().label} cog dial. Current: ${activeSection()?.label ?? ''}. Scroll page, drag, click, or use arrow keys.`}
           onPointerDown={onDesktopPointerDown}
           onPointerMove={onDesktopPointerMove}
           onPointerUp={onDesktopPointerUp}
@@ -714,35 +685,46 @@ export default function CogDial(props: CogDialProps) {
                   stroke-width="1.2"
                 />
 
-                {/* Crisp white index pin on the 9-o'clock rim: soft radial halo + precision ring + core */}
-                <circle
-                  cx="-65"
-                  cy="0"
-                  r={isDragging() ? '11' : '9.5'}
-                  fill="url(#cog-pin-halo)"
-                  style={{
-                    opacity: (0.45 + (1 - deskTravel()) * 0.55).toFixed(3),
+                {/* Index pins on the 9-o'clock rim: soft radial halo + precision ring + crisp white core.
+                    One pin on the landing page; one per section when the layout rides. */}
+                <For each={Array.from({ length: layout().pinCount(props.sections.length) })}>
+                  {(_, pin) => {
+                    const rad = () => (layout().pinAngle(pin()) * Math.PI) / 180;
+                    const px = () => (-65 * Math.cos(rad())).toFixed(2);
+                    const py = () => (-65 * Math.sin(rad())).toFixed(2);
+                    const lit = () => layout().pinLit(pin(), deskSpring.value());
+                    const visibility = () => layout().pinOpacity(pin(), deskSpring.value());
+                    return (
+                      <g style={{ opacity: visibility() < 1 ? visibility().toFixed(3) : undefined }}>
+                        <circle
+                          cx={px()}
+                          cy={py()}
+                          r={isDragging() ? '11' : '9.5'}
+                          fill="url(#cog-pin-halo)"
+                          style={{ opacity: (0.45 + lit() * 0.55).toFixed(3) }}
+                        />
+                        <circle
+                          cx={px()}
+                          cy={py()}
+                          r="5.6"
+                          fill="none"
+                          stroke="oklab(0.959 -0.003 -0.0051)"
+                          stroke-width="0.9"
+                          style={{ opacity: (0.14 + lit() * 0.24).toFixed(3) }}
+                        />
+                        {/* Crisp white status tone: full white when seated, softer cool white in motion */}
+                        <circle
+                          cx={px()}
+                          cy={py()}
+                          r="2.6"
+                          style={{
+                            fill: `color-mix(in oklab, oklab(1 0 0) ${(lit() * 100).toFixed(1)}%, oklab(0.7258 -0.0088 -0.0267))`,
+                          }}
+                        />
+                      </g>
+                    );
                   }}
-                />
-                <circle
-                  cx="-65"
-                  cy="0"
-                  r="5.6"
-                  fill="none"
-                  stroke="oklab(0.959 -0.003 -0.0051)"
-                  stroke-width="0.9"
-                  style={{
-                    opacity: (0.14 + (1 - deskTravel()) * 0.24).toFixed(3),
-                  }}
-                />
-                <circle
-                  cx="-65"
-                  cy="0"
-                  r="2.6"
-                  style={{
-                    fill: pinColor(),
-                  }}
-                />
+                </For>
               </g>
             </g>
           </svg>
@@ -755,7 +737,7 @@ export default function CogDial(props: CogDialProps) {
         the logo. The gear turns with scroll; tapping opens a short section menu. */}
     <nav
       ref={crumbRef}
-      aria-label="Sections"
+      aria-label={layout().label === 'Section' ? 'Sections' : 'Contents'}
       class="crumb pointer-events-auto relative flex min-w-0 items-center lg:hidden"
     >
       <span aria-hidden="true" class="crumb-sep mr-1.5 ml-2.5 h-4 w-px shrink-0" />
@@ -819,9 +801,9 @@ export default function CogDial(props: CogDialProps) {
                   }}
                   class="crumb-item flex min-h-11 items-center justify-between gap-4 rounded-[10px] px-3 text-[14px]"
                 >
-                  <span class="flex flex-col">
+                  <span class="flex min-w-0 flex-col">
                     <span class="font-medium">{section.label}</span>
-                    <span class="text-xs text-ink-muted">{section.shortTitle}</span>
+                    {section.shortTitle && <span class="text-xs text-ink-muted">{section.shortTitle}</span>}
                   </span>
                   <span aria-hidden="true" class="crumb-dot h-1.5 w-1.5 shrink-0 rounded-full" />
                 </a>

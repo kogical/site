@@ -12,7 +12,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "brand:export": "bun scripts/export-logo.mjs",
-    "glass:sync": "bun scripts/sync-liquidglass-shaders.mjs"
+    "glass:sync": "bun scripts/sync-liquidglass-shaders.mjs",
+    "icons:export": "bun scripts/export-icons.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.0",

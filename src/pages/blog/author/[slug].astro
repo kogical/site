@@ -1,0 +1,54 @@
+---
+// Posts credited to one byline, in any credit position. Bylines are public records with a
+// display name, bio and website; nothing here reads the CMS user behind them.
+import { decodeSlug, getBylineBySlug, getEmDashCollection } from 'emdash';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { listSections } from '../../../lib/blog';
+import ArchiveHeader from '../../../components/blog/ArchiveHeader.astro';
+import Avatar from '../../../components/blog/Avatar.astro';
+import PostList from '../../../components/blog/PostList.astro';
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite('/404');
+const byline = await getBylineBySlug(slug);
+if (!byline) return Astro.rewrite('/404');
+
+const { entries: posts, error } = await getEmDashCollection('posts', {
+  where: { byline: byline.translationGroup ?? byline.id },
+  orderBy: { published_at: 'desc' },
+});
+if (error) throw error;
+---
+
+<BaseLayout
+  sections={listSections(posts)}
+  title={`${byline.displayName} | Kogical blog`}
+  description={byline.bio ?? `Kogical blog posts by ${byline.displayName}.`}
+  home={false}
+  area="blog"
+>
+  <ArchiveHeader title={byline.displayName} kicker="Author" count={posts.length}>
+    {
+      (byline.bio || byline.websiteUrl) && (
+        <div class="mt-6 flex items-start gap-4">
+          <Avatar byline={byline} size={48} />
+          <div class="min-w-0">
+            {byline.bio && <p class="m-0 max-w-[58ch] text-lg leading-relaxed text-ink-soft">{byline.bio}</p>}
+            {byline.websiteUrl && (
+              <p class="mt-1.5 mb-0 font-mono text-xs">
+                <a
+                  class="text-ink-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+                  href={byline.websiteUrl}
+                  rel="noopener noreferrer me"
+                >
+                  {byline.websiteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                </a>
+              </p>
+            )}
+          </div>
+        </div>
+      )
+    }
+  </ArchiveHeader>
+  <PostList posts={posts} />
+</BaseLayout>

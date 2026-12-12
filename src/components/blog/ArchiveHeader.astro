@@ -1,0 +1,30 @@
+---
+/** Page header shared by /blog and its archives: breadcrumb, title, one line of context. */
+interface Props {
+  title: string;
+  /** Shown above the title, linking back to /blog. Omit on /blog itself. */
+  kicker?: string;
+  count?: number;
+}
+
+const { title, kicker, count } = Astro.props;
+---
+
+<header class="pt-6 sm:pt-10">
+  {
+    kicker && (
+      <p class="m-0 text-sm text-ink-muted">
+        <a class="transition-colors hover:text-ink" href="/blog">Blog</a>
+        <span aria-hidden="true" class="mx-2 text-line-strong">/</span>
+        {kicker}
+      </p>
+    )
+  }
+  <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+    <h1 class:list={['mb-0 text-[clamp(2.4rem,1.8rem+2.6vw,3.8rem)] leading-[1.04] font-medium tracking-[-0.025em] text-ink', kicker ? 'mt-4' : 'mt-0']}>
+      {title}
+    </h1>
+    {typeof count === 'number' && <p class="m-0 pb-2 font-mono text-xs text-ink-muted">{count === 1 ? '1 post' : `${count} posts`}</p>}
+  </div>
+  <slot />
+</header>
