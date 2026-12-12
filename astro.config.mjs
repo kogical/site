@@ -3,8 +3,12 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
+import react from '@astrojs/react';
 import solidJs from '@astrojs/solid-js';
 import tailwindcss from '@tailwindcss/vite';
+import emdash, { local } from 'emdash/astro';
+import { sqlite } from 'emdash/db';
 
 /**
  * Strips non-hydration HTML comments from built pages while preserving
@@ -38,14 +42,28 @@ function stripAuthorHtmlComments() {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://natix.dev',
-  output: 'static',
+  // Server output for the EmDash blog; the landing page opts back into prerendering.
+  output: 'server',
+  adapter: node({ mode: 'standalone' }),
   compressHTML: true,
-  integrations: [solidJs(), stripAuthorHtmlComments()],
+  integrations: [
+    // Two JSX frameworks: Solid owns the site's components, React only EmDash's admin.
+    solidJs({ include: ['**/src/components/**'] }),
+    react({ include: ['**/node_modules/emdash/**', '**/node_modules/@emdash-cms/**'] }),
+    // Paths are relative to the working directory: /app/data in the container (a volume).
+    emdash({
+      database: sqlite({ url: 'file:./data/emdash.db' }),
+      storage: local({ directory: './data/uploads', baseUrl: '/_emdash/api/media/file' }),
+    }),
+    stripAuthorHtmlComments(),
+  ],
   build: {
     inlineStylesheets: 'always',
   },
   vite: {
     plugins: [tailwindcss()],
+    // Bundle server dependencies into dist/server so the runtime image needs no node_modules.
+    ssr: { noExternal: true },
     build: {
       minify: true,
       cssMinify: 'lightningcss',
