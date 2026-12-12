@@ -6,10 +6,13 @@ import CogDial from '../components/CogDial';
 interface Props {
   title?: string;
   description?: string;
+  /** The landing page: in-page logo link and the section dial. Other pages link home instead. */
+  home?: boolean;
 }
 
 const {
   title = 'Kogical | Software for the gaps',
+  home = true,
   description = 'Kogical builds open-source software, including Charon, which plays Roblox natively on Linux, and Fluctus, desktop widgets and glass effects for KDE Plasma.',
 } = Astro.props;
 
@@ -53,6 +56,7 @@ const FOOTER_LINKS = [
       rel="stylesheet"
     />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body class="text-ink antialiased">
     <a
@@ -68,7 +72,7 @@ const FOOTER_LINKS = [
         <div class="flex min-w-0 items-center">
           <a
             class="pointer-events-auto group inline-flex min-h-11 shrink-0 items-center opacity-95 transition-opacity hover:opacity-100"
-            href="#overview"
+            href={home ? '#overview' : '/'}
             aria-label="Kogical home"
           >
             <img
@@ -82,7 +86,7 @@ const FOOTER_LINKS = [
           </a>
 
           <!-- Section navigation: header breadcrumb below lg, fixed cog dial on desktop -->
-          <CogDial sections={SECTIONS} client:load />
+          {home && <CogDial sections={SECTIONS} client:load />}
         </div>
 
         <a

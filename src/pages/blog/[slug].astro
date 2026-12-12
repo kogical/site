@@ -1,0 +1,39 @@
+---
+// Scaffold: one post. EmDash's PortableText renders its standard blocks, videos included.
+import { decodeSlug, getEmDashEntry, getSeoMeta } from 'emdash';
+import { Image, PortableText } from 'emdash/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite('/404');
+
+const { entry: post, error, isPreview } = await getEmDashEntry('posts', slug);
+if (error) throw error;
+if (!post) return Astro.rewrite('/404');
+
+const seo = getSeoMeta(post, {
+  siteTitle: 'Kogical',
+  siteUrl: Astro.site?.origin ?? Astro.url.origin,
+  path: Astro.url.pathname,
+});
+const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<BaseLayout title={seo.title} description={seo.description ?? post.data.excerpt ?? undefined} home={false}>
+  <article class="py-12">
+    {isPreview && <p class="mb-6 text-sm text-ink-muted">Unpublished preview</p>}
+    <p class="text-sm"><a class="text-ink-soft hover:text-ink" href="/blog">&larr; All posts</a></p>
+    <h1 class="mt-4 text-4xl font-medium text-ink">{post.data.title}</h1>
+    {
+      post.data.publishedAt && (
+        <p class="mt-2 text-sm text-ink-muted">
+          <time datetime={post.data.publishedAt.toISOString()}>{dateFormat.format(post.data.publishedAt)}</time>
+        </p>
+      )
+    }
+    {post.data.featured_image && <Image image={post.data.featured_image} priority class="mt-8 h-auto w-full rounded-xl" />}
+    <div class="mt-8 max-w-3xl text-ink-soft">
+      <PortableText value={post.data.content} />
+    </div>
+  </article>
+</BaseLayout>

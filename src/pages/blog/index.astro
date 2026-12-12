@@ -1,0 +1,37 @@
+---
+// Scaffold: unstyled post list. Rendered per request, so published posts show up without a rebuild.
+import { getEmDashCollection } from 'emdash';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const { entries: posts, error } = await getEmDashCollection('posts', {
+  orderBy: { published_at: 'desc' },
+});
+if (error) throw error;
+
+const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<BaseLayout title="Blog | Kogical" description="Notes and updates from Kogical." home={false}>
+  <link rel="alternate" type="application/rss+xml" title="Kogical blog" href="/blog/rss.xml" slot="head" />
+  <section class="py-12">
+    <h1 class="text-4xl font-medium text-ink">Blog</h1>
+    {posts.length === 0 && <p class="mt-6 text-ink-soft">No posts yet.</p>}
+    <ul role="list" class="mt-8 list-none space-y-8 p-0">
+      {
+        posts.map((post) => (
+          <li>
+            <a class="text-xl font-medium text-ink hover:underline" href={`/blog/${post.id}`}>
+              {post.data.title}
+            </a>
+            {post.data.publishedAt && (
+              <p class="mt-1 text-sm text-ink-muted">
+                <time datetime={post.data.publishedAt.toISOString()}>{dateFormat.format(post.data.publishedAt)}</time>
+              </p>
+            )}
+            {post.data.excerpt && <p class="mt-2 text-ink-soft">{post.data.excerpt}</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
