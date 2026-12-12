@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'astro/config';
+import { defineConfig, sessionDrivers } from 'astro/config';
 import node from '@astrojs/node';
 import react from '@astrojs/react';
 import solidJs from '@astrojs/solid-js';
@@ -53,6 +53,9 @@ export default defineConfig({
   // Server output for the EmDash blog; the landing page opts back into prerendering.
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  // Login sessions (EmDash's admin). The adapter's default is node_modules/.astro/sessions, which
+  // is read-only in the container; ./data is the volume, so sessions also survive restarts.
+  session: { driver: sessionDrivers.fsLite({ base: './data/sessions' }) },
   compressHTML: true,
   integrations: [
     // Two JSX frameworks: Solid owns the site's components, React only EmDash's admin.
