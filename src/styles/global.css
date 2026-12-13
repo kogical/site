@@ -883,9 +883,65 @@ main > :nth-child(n + 2) {
  * reading typography lives here rather than in utility classes. Ink grays only: links are
  * underlined, never tinted (see docs/copy-and-style.md).
  */
+/*
+ * Post layout ([slug].astro). One reading column (--post-measure) carries the hero, the body and
+ * the footer; wide images and column blocks break out to the right of it.
+ *   below lg: a single column, byline ledger under the excerpt
+ *   lg:       the header gear in a rail beside the title
+ *   90rem:    a sticky side rail (byline, date, contents) left of the reading column, the title
+ *             hanging across both, and the breakout space on the right
+ */
+.post-layout {
+  --post-measure: 40rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'head' 'meta' 'hero' 'body' 'foot';
+  max-width: 56rem;
+}
+
+.post-head { grid-area: head; }
+.post-gear { grid-area: gear; }
+.post-meta { grid-area: meta; margin-top: 2.25rem; }
+.post-hero { grid-area: hero; margin-top: 2.5rem; max-width: var(--post-measure); }
+.post-layout > .post-body { grid-area: body; margin-top: 2.5rem; }
+.post-foot { grid-area: foot; margin-top: 4rem; max-width: var(--post-measure); }
+
+@media (min-width: 640px) {
+  .post-layout > .post-body { margin-top: 3rem; }
+}
+
+@media (min-width: 1024px) {
+  .post-layout {
+    grid-template-columns: minmax(0, var(--post-measure)) minmax(0, 1fr);
+    grid-template-areas:
+      'head gear'
+      'meta .'
+      'hero .'
+      'body body'
+      'foot .';
+    column-gap: 2.5rem;
+  }
+
+  .post-meta { max-width: var(--post-measure); }
+}
+
+@media (min-width: 90rem) {
+  .post-layout {
+    --post-measure: 42rem;
+    grid-template-columns: 12rem minmax(0, var(--post-measure)) minmax(0, 1fr);
+    grid-template-areas:
+      'head head gear'
+      'meta hero .'
+      'meta body body'
+      'meta foot .';
+    column-gap: 3.5rem;
+    max-width: 78rem;
+  }
+
+  .post-meta { margin-top: 2.5rem; }
+}
+
 .post-body {
-  /* Fills the centered post article cleanly; standalone media caps narrower below */
-  --post-measure: 100%;
   color: var(--color-ink-soft);
   font-size: 1.0625rem;
   line-height: 1.75;
@@ -903,10 +959,27 @@ main > :nth-child(n + 2) {
   margin-block: 0;
 }
 
-/* Keep standalone images and videos compact and centered inside the wider reading column */
-.post-body > :where(.emdash-image, .emdash-video) {
-  max-width: min(100%, 42rem);
-  margin-inline: auto;
+/* Wide media and side-by-side columns use the whole article, rail included */
+.post-body > :where(.emdash-image, .emdash-columns) {
+  max-width: 100%;
+  margin-block: 2.25em;
+}
+
+.post-body > .emdash-video {
+  margin-inline: 0;
+}
+
+.post-body .emdash-image img {
+  display: block;
+  border: 1px solid var(--color-line);
+}
+
+.post-body .emdash-columns {
+  align-items: start;
+}
+
+.post-body .emdash-column > * + * {
+  margin-top: 1.25em;
 }
 
 .post-body > * + * {
@@ -1112,9 +1185,6 @@ main > :nth-child(n + 2) {
   margin-inline: 0;
 }
 
-.post-body :where(.emdash-image, .emdash-video) figcaption {
-  text-align: center;
-}
 
 .post-body :where(figcaption):not(.post-code-label) {
   margin-top: 0.6rem;
@@ -1413,8 +1483,18 @@ main > :nth-child(n + 2) {
 
 /* Project posts: the landing page's section wash behind the post header */
 .post-wash::before {
-  height: 28rem;
-  top: -4rem;
+  top: -6rem;
+  left: 50%;
+  width: min(100vw, 96rem);
+  height: 36rem;
+  translate: -50% 0;
+  background-image: radial-gradient(
+    ellipse 50% 50% at 50% 48% in oklab,
+    oklab(var(--wash) / var(--wash-peak)) 0%,
+    oklab(var(--wash) / calc(var(--wash-peak) * 0.55)) 45%,
+    oklab(var(--wash) / 0) 100%
+  );
+  mask-image: none;
 }
 
 /* First paragraph opens with a Fraunces drop cap */

@@ -85,6 +85,7 @@ const textLink =
   description={description}
   home={false}
   area="blog"
+  wide
   sections={sections}
   ogType="article"
   ogImage={ogImage}
@@ -102,11 +103,10 @@ const textLink =
   </Fragment>
 
   <article
-    class:list={['mx-auto max-w-[56rem] pt-6 pb-4 sm:pt-10', project && ['project-section post-wash', project.sectionClass]]}
+    class:list={['post-article post-layout mx-auto w-full pt-6 pb-4 sm:pt-10', project && ['project-section post-wash', project.sectionClass]]}
     aria-labelledby="post-title"
   >
-    <header id="post-top" tabindex="-1" class="grid items-start gap-x-12 focus:outline-none lg:grid-cols-[minmax(0,1fr)_15rem]">
-      <div class="min-w-0">
+    <header id="post-top" tabindex="-1" class="post-head min-w-0 focus:outline-none">
       {
         isPreview && (
           <p role="status" class="mb-6 inline-flex items-center gap-2 border-y border-line-strong py-2 font-mono text-xs text-ink-soft">
@@ -144,81 +144,105 @@ const textLink =
         {post.data.title}
       </h1>
       {post.data.excerpt && <p class="mt-5 mb-0 max-w-[58ch] text-lg leading-relaxed text-pretty text-ink-soft sm:text-xl">{post.data.excerpt}</p>}
+    </header>
 
-      <!-- Byline ledger: who, when, how long -->
-      <dl class="mt-9 grid grid-cols-2 gap-x-8 gap-y-5 border-y border-line py-5 text-sm sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+    <!-- This post's own gear: drawn in on arrival, turns as you read -->
+    <div class="post-gear hidden w-full max-w-[14rem] justify-self-end lg:block lg:pt-12" aria-hidden="true">
+      <PostCog
+        slug={post.id}
+        variant="drafted"
+        accent={project?.color}
+        sections={headings.filter((h) => h.level === 2).map((h) => ({ id: h.id, label: h.text }))}
+        spin
+        class="w-full"
+      />
+    </div>
+
+    <!-- Byline ledger: who, when, how long. A sticky side rail with the contents on wide screens -->
+    <aside class="post-meta min-w-0" aria-label="About this post">
+      <div class="min-[90rem]:sticky min-[90rem]:top-28">
+        <dl class="m-0 grid grid-cols-2 gap-x-8 gap-y-5 border-y border-line py-5 text-sm sm:grid-cols-[minmax(0,1fr)_auto_auto] min-[90rem]:grid-cols-1 min-[90rem]:gap-y-4 min-[90rem]:border-b-0 min-[90rem]:pt-4 min-[90rem]:pb-0">
+          {
+            credits.length > 0 && (
+              <div class="col-span-2 min-w-0 sm:col-span-1 min-[90rem]:col-span-1">
+                <dt class="sr-only">Written by</dt>
+                <dd class="m-0 flex items-center gap-3 min-[90rem]:flex-col min-[90rem]:items-start min-[90rem]:gap-2.5">
+                  <span class="flex shrink-0 -space-x-2 min-[90rem]:self-start">
+                    {credits.map((c) => (
+                      <Avatar byline={c.byline} size={34} class="ring-2 ring-canvas" />
+                    ))}
+                  </span>
+                  <span class="min-w-0 leading-snug">
+                    {credits.map((c, i) => (
+                      <>
+                        {i > 0 && (i === credits.length - 1 ? ' and ' : ', ')}
+                        <a class="font-medium text-ink underline decoration-transparent underline-offset-4 transition-colors hover:decoration-line-strong" href={`/blog/author/${c.byline.slug}`}>
+                          {c.byline.displayName}
+                        </a>
+                      </>
+                    ))}
+                    {credits.some((c) => c.roleLabel) && (
+                      <span class="block text-xs text-ink-muted">
+                        {credits
+                          .filter((c) => c.roleLabel)
+                          .map((c) => `${c.roleLabel}: ${c.byline.displayName}`)
+                          .join(', ')}
+                      </span>
+                    )}
+                  </span>
+                </dd>
+              </div>
+            )
+          }
+          <div class="sm:text-right min-[90rem]:text-left">
+            <dt class="text-xs text-ink-muted">{showUpdated ? 'Updated' : 'Published'}</dt>
+            <dd class="m-0 mt-1 text-ink-soft">
+              <time datetime={(showUpdated ? updated : published).toISOString()}>{longDate.format(showUpdated ? updated : published)}</time>
+            </dd>
+          </div>
+          <div class="sm:text-right min-[90rem]:text-left">
+            <dt class="text-xs text-ink-muted">Reading time</dt>
+            <dd class="m-0 mt-1 text-ink-soft">{minutes} min</dd>
+          </div>
+        </dl>
+
         {
-          credits.length > 0 && (
-            <div class="col-span-2 min-w-0 sm:col-span-1">
-              <dt class="sr-only">Written by</dt>
-              <dd class="m-0 flex items-center gap-3">
-                <span class="flex shrink-0 -space-x-2">
-                  {credits.map((c) => (
-                    <Avatar byline={c.byline} size={34} class="ring-2 ring-canvas" />
-                  ))}
-                </span>
-                <span class="min-w-0 leading-snug">
-                  {credits.map((c, i) => (
-                    <>
-                      {i > 0 && (i === credits.length - 1 ? ' and ' : ', ')}
-                      <a class="font-medium text-ink underline decoration-transparent underline-offset-4 transition-colors hover:decoration-line-strong" href={`/blog/author/${c.byline.slug}`}>
-                        {c.byline.displayName}
+          headings.some((h) => h.level === 2) && (
+            <nav aria-labelledby="post-contents" class="mt-8 hidden border-t border-line pt-4 min-[90rem]:block">
+              <h2 id="post-contents" class="m-0 font-sans text-xs font-normal text-ink-muted">
+                In this post
+              </h2>
+              <ol role="list" class="m-0 mt-3 list-none space-y-2 p-0 text-sm leading-snug">
+                {headings
+                  .filter((h) => h.level === 2)
+                  .map((h) => (
+                    <li>
+                      <a class="text-ink-soft transition-colors hover:text-ink" href={`#${h.id}`}>
+                        {h.text}
                       </a>
-                    </>
+                    </li>
                   ))}
-                  {credits.some((c) => c.roleLabel) && (
-                    <span class="block text-xs text-ink-muted">
-                      {credits
-                        .filter((c) => c.roleLabel)
-                        .map((c) => `${c.roleLabel}: ${c.byline.displayName}`)
-                        .join(', ')}
-                    </span>
-                  )}
-                </span>
-              </dd>
-            </div>
+              </ol>
+            </nav>
           )
         }
-        <div class="sm:text-right">
-          <dt class="text-xs text-ink-muted">{showUpdated ? 'Updated' : 'Published'}</dt>
-          <dd class="m-0 mt-1 text-ink-soft">
-            <time datetime={(showUpdated ? updated : published).toISOString()}>{longDate.format(showUpdated ? updated : published)}</time>
-          </dd>
-        </div>
-        <div class="sm:text-right">
-          <dt class="text-xs text-ink-muted">Reading time</dt>
-          <dd class="m-0 mt-1 text-ink-soft">{minutes} min</dd>
-        </div>
-      </dl>
       </div>
-
-      <!-- This post's own gear: drawn in on arrival, turns as you read -->
-      <div class="hidden lg:block lg:pt-14" aria-hidden="true">
-        <PostCog
-          slug={post.id}
-          variant="drafted"
-          accent={project?.color}
-          sections={headings.filter((h) => h.level === 2).map((h) => ({ id: h.id, label: h.text }))}
-          spin
-          class="w-full"
-        />
-      </div>
-    </header>
+    </aside>
 
     {
       featured && featuredSrc && (
-        <figure class="mx-auto mt-10 mb-0 max-w-[40rem]">
-          <Image image={featured} priority sizes="(min-width: 768px) 40rem, 100vw" class="block h-auto w-full border border-line" />
-          {featured.caption && <figcaption class="mt-2 text-center text-xs leading-relaxed text-ink-muted">{featured.caption}</figcaption>}
+        <figure class="post-hero m-0">
+          <Image image={featured} priority sizes="(min-width: 1440px) 42rem, (min-width: 768px) 40rem, 100vw" class="block h-auto w-full border border-line" />
+          {featured.caption && <figcaption class="mt-2.5 text-xs leading-relaxed text-ink-muted">{featured.caption}</figcaption>}
         </figure>
       )
     }
 
-    <div class="post-body has-drop-cap mt-10 sm:mt-12">
+    <div class="post-body has-drop-cap">
       <PortableText value={content} components={{ block: PostBlock, type: { code: CodeBlock } }} />
     </div>
 
-    <footer class="mt-16 space-y-10">
+    <footer class="post-foot space-y-10">
       {
         tags.length > 0 && (
           <section aria-labelledby="post-tags" class="flex flex-wrap items-baseline gap-x-5 gap-y-2 border-t border-line pt-5 text-sm">
