@@ -884,8 +884,8 @@ main > :nth-child(n + 2) {
  * underlined, never tinted (see docs/copy-and-style.md).
  */
 .post-body {
-  /* rem, not ch: ch follows each element's own font size, so headings and quotes would run wider */
-  --post-measure: 48rem;
+  /* Fills the centered post article cleanly; standalone media caps narrower below */
+  --post-measure: 100%;
   color: var(--color-ink-soft);
   font-size: 1.0625rem;
   line-height: 1.75;
@@ -903,9 +903,10 @@ main > :nth-child(n + 2) {
   margin-block: 0;
 }
 
-/* Wide visual blocks step past the prose measure so screenshots, grids and columns breathe */
-.post-body > :where(.emdash-image, .emdash-gallery, .emdash-columns, table) {
-  max-width: min(100%, 58rem);
+/* Keep standalone images and videos compact and centered inside the wider reading column */
+.post-body > :where(.emdash-image, .emdash-video) {
+  max-width: min(100%, 42rem);
+  margin-inline: auto;
 }
 
 .post-body > * + * {
@@ -1104,11 +1105,15 @@ main > :nth-child(n + 2) {
 }
 
 .post-body .emdash-video video {
-  max-height: 24rem;
+  max-height: 22rem;
 }
 
-.post-body :where(figure) {
+.post-body :where(figure):not(.emdash-image):not(.emdash-video) {
   margin-inline: 0;
+}
+
+.post-body :where(.emdash-image, .emdash-video) figcaption {
+  text-align: center;
 }
 
 .post-body :where(figcaption):not(.post-code-label) {
