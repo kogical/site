@@ -93,6 +93,16 @@ export function avatarUrl(storageKey: string | null | undefined): string | null 
   return storageKey ? `/_emdash/api/media/file/${storageKey}` : null;
 }
 
+/** Public URL for a media field value (local EmDash items carry `meta.storageKey` without `src`). */
+export function mediaUrl(
+  media: { id?: string; src?: string; meta?: Record<string, unknown> } | null | undefined,
+): string | null {
+  if (!media) return null;
+  if (media.src) return media.src;
+  const key = typeof media.meta?.storageKey === 'string' ? media.meta.storageKey : null;
+  return key ? `/_emdash/api/media/file/${key}` : null;
+}
+
 /**
  * Posts about a Kogical project borrow its colors, like the project sections on the landing page:
  * the wash behind the header, the gear's ink, text selection and the focus ring. A post belongs

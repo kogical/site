@@ -8,7 +8,7 @@ import CodeBlock from '../../components/blog/CodeBlock.astro';
 import PostBlock from '../../components/blog/PostBlock.astro';
 import PostCog from '../../components/blog/PostCog.astro';
 import type { NavSection } from '../../data/sections';
-import { entryNumber, longDate, postOutline, postProject, readingMinutes, sortedCredits } from '../../lib/blog';
+import { entryNumber, longDate, mediaUrl, postOutline, postProject, readingMinutes, sortedCredits } from '../../lib/blog';
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite('/404');
@@ -52,7 +52,8 @@ const newerPost = position >= 0 ? log[position + 1] : undefined;
 const entry = position >= 0 ? entryNumber(position + 1) : undefined;
 
 const featured = post.data.featured_image;
-const ogImage = featured?.src ?? seo.ogImage ?? undefined;
+const featuredSrc = mediaUrl(featured);
+const ogImage = featuredSrc ?? seo.ogImage ?? undefined;
 const description = seo.description ?? post.data.excerpt ?? undefined;
 
 const jsonLd = {
@@ -205,7 +206,7 @@ const textLink =
     </header>
 
     {
-      featured?.src && (
+      featured && featuredSrc && (
         <figure class="mt-10 mb-0 max-w-5xl">
           <Image image={featured} priority sizes="(min-width: 1024px) 64rem, 100vw" class="block h-auto w-full border border-line" />
           {featured.caption && <figcaption class="mt-2 text-xs leading-relaxed text-ink-muted">{featured.caption}</figcaption>}
