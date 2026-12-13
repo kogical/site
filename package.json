@@ -33,9 +33,11 @@
     "@astrojs/solid-js-renderer@0.2.0": "patches/@astrojs%2Fsolid-js-renderer@0.2.0.patch"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6"
   }
 }
