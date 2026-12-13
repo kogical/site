@@ -12,7 +12,7 @@ export const SECTIONS: NavSection[] = [
 
 export interface FluctusModule {
   name: string;
-  kind: 'Panel widget' | 'Desktop effect' | 'For app developers' | 'QML module' | 'Rust library';
+  kind: 'Panel widget' | 'Desktop widget' | 'Desktop effect' | 'For app developers' | 'QML module' | 'Rust library';
   summary: string;
   path: string;
   license: string;
@@ -31,6 +31,13 @@ export const FLUCTUS_ADDONS: FluctusModule[] = [
     kind: 'Panel widget',
     summary: 'Battery levels for your laptop, phone, earbuds, mouse, and game controller in one place.',
     path: 'battery/',
+    license: 'Apache-2.0',
+  },
+  {
+    name: 'Fluctus Updater',
+    kind: 'Desktop widget',
+    summary: 'A desktop pet that tells you when Arch Linux needs updating. It sulks more the longer you wait, and security fixes go to the top of the list.',
+    path: 'updater/',
     license: 'Apache-2.0',
   },
   {
