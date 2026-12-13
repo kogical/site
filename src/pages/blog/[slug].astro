@@ -7,6 +7,7 @@ import Avatar from '../../components/blog/Avatar.astro';
 import CodeBlock from '../../components/blog/CodeBlock.astro';
 import PostBlock from '../../components/blog/PostBlock.astro';
 import PostCog from '../../components/blog/PostCog.astro';
+import PostImage from '../../components/blog/PostImage.astro';
 import type { NavSection } from '../../data/sections';
 import { entryNumber, longDate, mediaUrl, postOutline, postProject, readingMinutes, sortedCredits } from '../../lib/blog';
 
@@ -231,15 +232,16 @@ const textLink =
 
     {
       featured && featuredSrc && (
-        <figure class="post-hero m-0">
-          <Image image={featured} priority sizes="(min-width: 1440px) 42rem, (min-width: 768px) 40rem, 100vw" class="block h-auto w-full border border-line" />
+        <figure class="post-hero post-media m-0">
+          <img class="post-media-ambient" src={featuredSrc} alt="" aria-hidden="true" decoding="async" />
+          <Image image={featured} priority sizes="(min-width: 1440px) 42rem, (min-width: 768px) 40rem, 100vw" class="block h-auto w-full" />
           {featured.caption && <figcaption class="mt-2.5 text-xs leading-relaxed text-ink-muted">{featured.caption}</figcaption>}
         </figure>
       )
     }
 
     <div class="post-body has-drop-cap">
-      <PortableText value={content} components={{ block: PostBlock, type: { code: CodeBlock } }} />
+      <PortableText value={content} components={{ block: PostBlock, type: { code: CodeBlock, image: PostImage } }} />
     </div>
 
     <footer class="post-foot space-y-10">

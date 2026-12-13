@@ -1,0 +1,22 @@
+---
+/**
+ * Image block for blog posts: EmDash's own image, with a blurred copy of itself behind it so it
+ * lights the page in its own colors (the `.post-media` rules in global.css). The copy reuses the
+ * same file, so the browser fetches it once.
+ */
+import { PTImage } from 'emdash/ui';
+
+interface Props {
+  node: { _type: 'image'; asset?: { url?: string } } & Record<string, unknown>;
+}
+
+const { node } = Astro.props;
+const url = node.asset?.url;
+// Same-origin media paths and https URLs only
+const ambient = typeof url === 'string' && (url.startsWith('/') || url.startsWith('https://')) ? url : undefined;
+---
+
+<div class="post-media">
+  {ambient && <img class="post-media-ambient" src={ambient} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+  <PTImage node={node as any} />
+</div>
