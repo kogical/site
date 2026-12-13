@@ -984,8 +984,20 @@ main > :nth-child(n + 2) {
   isolation: isolate;
 }
 
+/* Shrink-wrap the media so the glow matches an image shown below its full width (displayWidth);
+   the table display keeps the caption as wide as the image */
+.post-body > .post-media {
+  width: fit-content;
+}
+
 .post-media .emdash-image {
+  display: table;
   margin: 0;
+}
+
+.post-media .emdash-image > figcaption {
+  display: table-caption;
+  caption-side: bottom;
 }
 
 .post-media-ambient {
