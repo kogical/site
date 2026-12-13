@@ -974,12 +974,44 @@ main > :nth-child(n + 2) {
   border: 1px solid var(--color-line);
 }
 
+/* Section dividers run the full body width, so they frame the media that breaks out */
+.post-body > :where(h2, hr) {
+  max-width: 100%;
+}
+
 .post-body .emdash-columns {
   align-items: start;
+  gap: 2.5rem;
 }
 
 .post-body .emdash-column > * + * {
   margin-top: 1.25em;
+}
+
+/* Media inside a column: its own size, top-aligned with the text, framed like other media */
+/* The figure shrink-wraps the media and sits at the column's far edge, where the dividers end;
+   the table display keeps the caption as wide as the media */
+.post-body .emdash-column > :where(.emdash-video, .emdash-image) {
+  display: table;
+  margin: 0.35em 0 0 auto;
+}
+
+.post-body .emdash-column > :where(.emdash-video, .emdash-image) figcaption {
+  display: table-caption;
+  caption-side: bottom;
+}
+
+.post-body .emdash-column .emdash-video video {
+  width: auto;
+  max-width: 100%;
+  max-height: 26rem;
+  border: 1px solid var(--color-line);
+}
+
+/* Captions sit flush left under their media, like the hero's (specific enough to beat EmDash's
+   attribute-scoped centering) */
+.post-body figure:is(.emdash-video, .emdash-image) > figcaption:not(.post-code-label) {
+  text-align: left;
 }
 
 .post-body > * + * {
