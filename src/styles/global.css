@@ -885,7 +885,7 @@ main > :nth-child(n + 2) {
  */
 .post-body {
   /* rem, not ch: ch follows each element's own font size, so headings and quotes would run wider */
-  --post-measure: 42rem;
+  --post-measure: 48rem;
   color: var(--color-ink-soft);
   font-size: 1.0625rem;
   line-height: 1.75;
@@ -901,6 +901,11 @@ main > :nth-child(n + 2) {
 .post-body > * {
   max-width: var(--post-measure);
   margin-block: 0;
+}
+
+/* Wide visual blocks step past the prose measure so screenshots, grids and columns breathe */
+.post-body > :where(.emdash-image, .emdash-gallery, .emdash-columns, table) {
+  max-width: min(100%, 58rem);
 }
 
 .post-body > * + * {
@@ -1096,6 +1101,10 @@ main > :nth-child(n + 2) {
 .post-body :where(img, video, iframe) {
   max-width: 100%;
   height: auto;
+}
+
+.post-body .emdash-video video {
+  max-height: 24rem;
 }
 
 .post-body :where(figure) {
