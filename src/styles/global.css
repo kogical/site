@@ -883,9 +883,65 @@ main > :nth-child(n + 2) {
  * reading typography lives here rather than in utility classes. Ink grays only: links are
  * underlined, never tinted (see docs/copy-and-style.md).
  */
+/*
+ * Post layout ([slug].astro). One reading column (--post-measure) carries the hero, the body and
+ * the footer; wide images and column blocks break out to the right of it.
+ *   below lg: a single column, byline ledger under the excerpt
+ *   lg:       the header gear in a rail beside the title
+ *   90rem:    a sticky side rail (byline, date, contents) left of the reading column, the title
+ *             hanging across both, and the breakout space on the right
+ */
+.post-layout {
+  --post-measure: 40rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'head' 'meta' 'hero' 'body' 'foot';
+  max-width: 56rem;
+}
+
+.post-head { grid-area: head; }
+.post-gear { grid-area: gear; }
+.post-meta { grid-area: meta; margin-top: 2.25rem; }
+.post-hero { grid-area: hero; margin-top: 2.5rem; max-width: var(--post-measure); }
+.post-layout > .post-body { grid-area: body; margin-top: 2.5rem; }
+.post-foot { grid-area: foot; margin-top: 4rem; max-width: var(--post-measure); }
+
+@media (min-width: 640px) {
+  .post-layout > .post-body { margin-top: 3rem; }
+}
+
+@media (min-width: 1024px) {
+  .post-layout {
+    grid-template-columns: minmax(0, var(--post-measure)) minmax(0, 1fr);
+    grid-template-areas:
+      'head gear'
+      'meta .'
+      'hero .'
+      'body body'
+      'foot .';
+    column-gap: 2.5rem;
+  }
+
+  .post-meta { max-width: var(--post-measure); }
+}
+
+@media (min-width: 90rem) {
+  .post-layout {
+    --post-measure: 42rem;
+    grid-template-columns: 12rem minmax(0, var(--post-measure)) minmax(0, 1fr);
+    grid-template-areas:
+      'head head gear'
+      'meta hero .'
+      'meta body body'
+      'meta foot .';
+    column-gap: 3.5rem;
+    max-width: 78rem;
+  }
+
+  .post-meta { margin-top: 2.5rem; }
+}
+
 .post-body {
-  /* Fills the centered post article cleanly; standalone media caps narrower below */
-  --post-measure: 100%;
   color: var(--color-ink-soft);
   font-size: 1.0625rem;
   line-height: 1.75;
@@ -903,10 +959,122 @@ main > :nth-child(n + 2) {
   margin-block: 0;
 }
 
-/* Keep standalone images and videos compact and centered inside the wider reading column */
-.post-body > :where(.emdash-image, .emdash-video) {
-  max-width: min(100%, 42rem);
-  margin-inline: auto;
+/* Wide media and side-by-side columns use the whole article, rail included */
+.post-body > :where(.post-media, .emdash-image, .emdash-columns) {
+  max-width: 100%;
+  margin-block: 2.25em;
+}
+
+.post-body > .emdash-video {
+  margin-inline: 0;
+}
+
+.post-body .emdash-image img {
+  display: block;
+}
+
+/*
+ * Ambient media: instead of a hard border, an image lights the page around it with a blurred,
+ * saturated copy of itself (.post-media-ambient, from PostImage.astro and the post hero), sits on
+ * a soft shadow, and keeps only a faint highlight for an edge. Its own background then reads as
+ * part of the page rather than a pasted-in box.
+ */
+.post-media {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Shrink-wrap the media so the glow matches an image shown below its full width (displayWidth);
+   the table display keeps the caption as wide as the image */
+.post-body > .post-media {
+  width: fit-content;
+}
+
+.post-media .emdash-image {
+  display: table;
+  margin: 0;
+}
+
+.post-media .emdash-image > figcaption {
+  display: table-caption;
+  caption-side: bottom;
+}
+
+.post-media-ambient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: blur(56px) saturate(1.8);
+  opacity: 0.62;
+  transform: scale(1.04);
+}
+
+.post-media img:not(.post-media-ambient) {
+  border-radius: 0.375rem;
+  box-shadow:
+    0 0 0 1px oklab(1 0 0 / 0.07),
+    0 28px 60px -28px oklab(0 0 0 / 0.9);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .post-media-ambient {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .post-media-ambient {
+    display: none;
+  }
+
+  .post-media img {
+    outline: 1px solid CanvasText;
+  }
+}
+
+/* Section dividers run the full body width, so they frame the media that breaks out */
+.post-body > :where(h2, hr) {
+  max-width: 100%;
+}
+
+.post-body .emdash-columns {
+  align-items: start;
+  gap: 2.5rem;
+}
+
+.post-body .emdash-column > * + * {
+  margin-top: 1.25em;
+}
+
+/* Media inside a column: its own size, top-aligned with the text, framed like other media */
+/* The figure shrink-wraps the media and sits at the column's far edge, where the dividers end;
+   the table display keeps the caption as wide as the media */
+.post-body .emdash-column > :where(.emdash-video, .emdash-image) {
+  display: table;
+  margin: 0.35em 0 0 auto;
+}
+
+.post-body .emdash-column > :where(.emdash-video, .emdash-image) figcaption {
+  display: table-caption;
+  caption-side: bottom;
+}
+
+.post-body .emdash-column .emdash-video video {
+  width: auto;
+  max-width: 100%;
+  max-height: 26rem;
+  border: 1px solid var(--color-line);
+}
+
+/* Captions sit flush left under their media, like the hero's (specific enough to beat EmDash's
+   attribute-scoped centering) */
+.post-body figure:is(.emdash-video, .emdash-image) > figcaption:not(.post-code-label) {
+  text-align: left;
 }
 
 .post-body > * + * {
@@ -1112,9 +1280,6 @@ main > :nth-child(n + 2) {
   margin-inline: 0;
 }
 
-.post-body :where(.emdash-image, .emdash-video) figcaption {
-  text-align: center;
-}
 
 .post-body :where(figcaption):not(.post-code-label) {
   margin-top: 0.6rem;
@@ -1413,8 +1578,18 @@ main > :nth-child(n + 2) {
 
 /* Project posts: the landing page's section wash behind the post header */
 .post-wash::before {
-  height: 28rem;
-  top: -4rem;
+  top: -6rem;
+  left: 50%;
+  width: min(100vw, 96rem);
+  height: 36rem;
+  translate: -50% 0;
+  background-image: radial-gradient(
+    ellipse 50% 50% at 50% 48% in oklab,
+    oklab(var(--wash) / var(--wash-peak)) 0%,
+    oklab(var(--wash) / calc(var(--wash-peak) * 0.55)) 45%,
+    oklab(var(--wash) / 0) 100%
+  );
+  mask-image: none;
 }
 
 /* First paragraph opens with a Fraunces drop cap */
