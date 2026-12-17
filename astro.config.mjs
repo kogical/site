@@ -49,7 +49,7 @@ const isProductionBuild = process.env.NODE_ENV === 'production';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://natix.dev',
+  site: 'https://kogical.com',
   // Server output for the EmDash blog; the landing page opts back into prerendering.
   output: 'server',
   adapter: node({ mode: 'standalone' }),
