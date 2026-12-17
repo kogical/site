@@ -80,8 +80,8 @@ Compiling to a single Bun executable (`bun build --compile`) doesn't work: `@ast
 
 | Variable | Purpose |
 |---|---|
-| `EMDASH_SITE_URL` | Public origin (`https://natix.dev`). Required for production setup behind the proxy |
-| `CF_ACCESS_AUDIENCE` | AUD tag of the Access app on `natix.dev/_emdash` (`tofu/cloudflare/access.tf` in the infra repo). Without it, admin logins fail |
+| `EMDASH_SITE_URL` | Public origin (`https://kogical.com`). Required for production setup behind the proxy |
+| `CF_ACCESS_AUDIENCE` | AUD tag of the Access app on `kogical.com/_emdash` (`tofu/cloudflare/access.tf` in the infra repo). Without it, admin logins fail |
 | `EMDASH_ENCRYPTION_KEY` | Optional. Encrypts plugin secrets and SMTP credentials. Generate with `bunx emdash secrets generate` |
 | `HOST`, `PORT` | Set in the image: `0.0.0.0:8080` |
 
