@@ -120,7 +120,7 @@ export interface PostProject {
 
 const PROJECTS: PostProject[] = [
   { slug: 'charon', label: 'Charon', icon: '/projects/charon.svg', sectionClass: 'project-section-charon', color: 'var(--color-charon)' },
-  { slug: 'fluctus', label: 'Fluctus', icon: '/projects/fluctus.svg', sectionClass: 'project-section-fluctus', color: 'var(--color-fluctus)' },
+  { slug: 'fluctus', label: 'Fluctus', icon: '/projects/fluctus-small.svg', sectionClass: 'project-section-fluctus', color: 'var(--color-fluctus)' },
 ];
 
 export function postProject(terms: Record<string, Array<{ slug: string }>> | undefined): PostProject | undefined {
