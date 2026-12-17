@@ -2,7 +2,7 @@
 //
 // The plate is the page itself: the same canvas color, the same 32px drafting grid (aligned to
 // the body grid), the same Breeze wash as `.project-section-fluctus::before`, plus one luminous
-// wave that arcs over the slab like the wave over the dock in public/projects/fluctus.svg.
+// wave that arcs over the slab.
 // The host element dissolves the plate into the page with a CSS mask, so nothing here draws a
 // frame or a box.
 
@@ -219,7 +219,7 @@ export function drawFluctusBackdrop(
     }
   }
 
-  // 5. Luminous rounded dock-tile silhouettes crossing the lower/right bezel (echoing fluctus.svg)
+  // 5. Luminous rounded dock-tile silhouettes crossing the lower/right bezel (echoing Fluctus Dock)
   // so the curved glass rim has crisp high-contrast edges to refract and disperse.
   const tileBaseY = slab.y + slab.h - 14;
   const tileAnchorX = slab.x + slab.w * 0.66;
